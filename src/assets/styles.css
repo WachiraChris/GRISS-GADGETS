@@ -322,3 +322,13 @@ tbody tr:hover{background:#faf9f6}
 .deliver b{color:#fff}
 .deliver-note{display:flex;align-items:center;gap:10px;background:#eef9e0;border:1px solid #d5efb4;color:#2c4a10;border-radius:12px;padding:10px 14px;font-size:.9rem;margin:0 0 16px}
 .deliver-note svg{flex:none;color:#4f8a12}
+
+/* social */
+.social{display:flex;gap:10px;margin-top:4px}
+.social a{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#ffffff14;color:#fff;transition:transform .2s,background .2s}
+.social a:hover{transform:translateY(-2px);background:var(--accent);color:var(--ink)}
+.social.dark a{background:#0e0f12;color:#fff;width:48px;height:48px;border-radius:50%}
+.social.dark a:hover{background:#fff;color:var(--ink)}
+.cta-act{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.foot h2+.social{margin-bottom:8px}
+.foot p+h2{margin-top:22px}

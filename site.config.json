@@ -13,5 +13,9 @@
   "openingHours": "",
   "pricesUpdated": "2026-12-21",
   "city": "Nairobi",
-  "delivery": "We deliver countrywide across Kenya — delivery cost is paid by the client."
+  "delivery": "We deliver countrywide across Kenya — delivery cost is paid by the client.",
+  "social": {
+    "instagram": "https://www.instagram.com/grissgadgets_1/",
+    "facebook": ""
+  }
 }

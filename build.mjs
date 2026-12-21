@@ -16,6 +16,12 @@ const json = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
 const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 const wa = (text) => `https://wa.me/${cfg.whatsapp}?text=${encodeURIComponent(text)}`;
 const tel = `tel:${cfg.phoneIntl}`;
+const SOCIAL_ICONS = {
+  instagram: ['Instagram', '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2.2c3.2 0 3.6 0 4.8.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1.1.4 2.2.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1.1.4-2.2.4-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1.1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1.1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2Zm0 2c-3.1 0-3.5 0-4.7.1-1.1.1-1.7.2-2 .4-.5.2-.9.4-1.3.8-.4.4-.6.8-.8 1.3-.2.4-.3.9-.4 2-.1 1.2-.1 1.6-.1 4.7s0 3.5.1 4.7c.1 1.1.2 1.7.4 2 .2.5.4.9.8 1.3.4.4.8.6 1.3.8.4.2.9.3 2 .4 1.2.1 1.6.1 4.7.1s3.5 0 4.7-.1c1.1-.1 1.7-.2 2-.4.5-.2.9-.4 1.3-.8.4-.4.6-.8.8-1.3.2-.4.3-.9.4-2 .1-1.2.1-1.6.1-4.7s0-3.5-.1-4.7c-.1-1.1-.2-1.7-.4-2-.2-.5-.4-.9-.8-1.3-.4-.4-.8-.6-1.3-.8-.4-.2-.9-.3-2-.4-1.2-.1-1.6-.1-4.7-.1Zm0 3.1a4.7 4.7 0 1 1 0 9.4 4.7 4.7 0 0 1 0-9.4Zm0 2a2.7 2.7 0 1 0 0 5.4 2.7 2.7 0 0 0 0-5.4Zm4.9-3.3a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2Z"/></svg>'],
+  facebook: ['Facebook', '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.5c0-.9.3-1.6 1.6-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.3v3.2h2.8V22h3.4Z"/></svg>'],
+};
+const socials = Object.entries(cfg.social || {}).filter(([k, url]) => url && SOCIAL_ICONS[k]);
+const socialLinks = (cls) => socials.length ? `<div class="${cls}">${socials.map(([k, url]) => `<a href="${esc(url)}" rel="noopener me" target="_blank" aria-label="${cfg.name} on ${SOCIAL_ICONS[k][0]}" title="${SOCIAL_ICONS[k][0]}">${SOCIAL_ICONS[k][1]}</a>`).join('')}</div>` : '';
 const TRUCK = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 5h11v3h3.6L21 12.2V17h-2.1a2.5 2.5 0 0 1-4.8 0H9.9a2.5 2.5 0 0 1-4.8 0H3V5Zm2 2v8h.3a2.5 2.5 0 0 1 4.4 0H12V7H5Zm9 3v5h.3a2.5 2.5 0 0 1 4.4 0h.3v-2.1L16.6 10H14ZM7.5 16a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm9 0a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Z"/></svg>';
 
 const COLORS = { burgundy: '#6b1f2e', black: '#1c1d20', blue: '#2d4a6b', silver: '#d9dbde' };
@@ -173,6 +179,7 @@ const footer = (root) => `
     <div>
       <h2>Talk to us</h2>
       <p><a href="${tel}">Call ${esc(cfg.phone)}</a><br><a href="${wa(`Hi ${cfg.name}, I'd like to ask about a phone.`)}" rel="noopener">WhatsApp ${esc(cfg.phone)}</a></p>
+      ${socials.length ? `<h2>Follow us</h2>${socialLinks('social')}` : ''}
     </div>
     <div>
       <h2>Prices</h2>
@@ -224,6 +231,7 @@ const store = {
   address: { '@type': 'PostalAddress', ...(cfg.address ? { streetAddress: cfg.address } : {}), ...(cfg.city ? { addressLocality: cfg.city } : {}), addressCountry: cfg.country },
   ...(cfg.openingHours ? { openingHours: cfg.openingHours } : {}),
   ...(cfg.delivery ? { slogan: cfg.tagline, knowsAbout: ['Countrywide phone delivery in ' + cfg.countryName] } : {}),
+  ...(socials.length ? { sameAs: socials.map(([, url]) => url) } : {}),
   contactPoint: { '@type': 'ContactPoint', telephone: cfg.phoneIntl, contactType: 'sales', availableLanguage: ['English', 'Swahili'] },
 };
 const productLd = (p, withContext = true) => ({
@@ -344,7 +352,7 @@ ${models.map((m) => card(m, '')).join('\n')}
 
 <section class="wrap cta-band reveal">
   <div><h2>Can't find the phone you want?</h2><p>Tell us the model, storage and budget — we'll check what we can get.</p></div>
-  <a class="btn wa lg" href="${wa(`Hi ${cfg.name}, I'm looking for a phone: `)}" rel="noopener">Ask on WhatsApp</a>
+  <div class="cta-act"><a class="btn wa lg" href="${wa(`Hi ${cfg.name}, I'm looking for a phone: `)}" rel="noopener">Ask on WhatsApp</a>${socialLinks('social dark')}</div>
 </section>
 </main>` + footer('');
 writeFileSync(join(OUT, 'index.html'), index);
@@ -429,7 +437,7 @@ writeFileSync(join(OUT, 'llms.txt'), `# ${cfg.name}
 - Location: ${[cfg.address, cfg.city, cfg.countryName].filter(Boolean).join(', ')}
 - Currency: ${cfg.currency}
 - Prices last updated: ${cfg.pricesUpdated}
-${cfg.delivery ? `- Delivery: countrywide across ${cfg.countryName}; delivery cost is paid by the client.\n` : ''}- How to order: message ${cfg.phone} on WhatsApp (https://wa.me/${cfg.whatsapp}) or call.
+${cfg.delivery ? `- Delivery: countrywide across ${cfg.countryName}; delivery cost is paid by the client.\n` : ''}${socials.map(([k, url]) => `- ${SOCIAL_ICONS[k][0]}: ${url}\n`).join('')}- How to order: message ${cfg.phone} on WhatsApp (https://wa.me/${cfg.whatsapp}) or call.
 
 ## iPhone prices
 
