@@ -1,0 +1,51 @@
+# Griss Gadgets
+
+The website for **Griss Gadgets** (Imenti House, Shop 21B, Nairobi · 0710 230 787). It sells original refurbished Samsung Galaxy phones and iPhones.
+
+It's a fast static site with no frameworks and no dependencies. Customers can browse, search, filter and sort phones, then order on WhatsApp. They can order one phone, or add several to **My list** and send them all in one message.
+
+## Updating prices (the only file you normally touch)
+
+Edit **`data/products.json`**. Each phone is one line:
+
+```json
+{"brand":"Samsung","model":"S24 Ultra","storage":256,"sim":"Dual SIM","price":98000}
+{"brand":"Apple","model":"18 Pro Max","storage":512,"sim":"eSIM","color":"Burgundy","price":305000}
+```
+
+- `brand`: `"Samsung"` or `"Apple"`
+- `model`: e.g. `"S23 Ultra"`, `"15 Pro Max"`, `"13 Mini"`
+- `storage` (GB), `sim`, `color`: optional
+- `price`: KES, numbers only
+- `image`: optional, e.g. `"images/s24-ultra.webp"` (see below)
+
+To remove a sold-out phone, delete its line. To change when the prices were updated, edit `pricesUpdated` in **`site.config.json`**. That file also holds the shop name, phone, WhatsApp number, address and opening hours.
+
+Commit the change on GitHub (you can edit the file right in the browser). The site rebuilds and goes live within about a minute.
+
+## Real phone photos
+
+Each phone shows a lightweight drawing until it has a photo. To use a photo of your own stock:
+
+1. Put the photo in `images/` (WebP or JPG, about 480 px tall, portrait).
+2. Add `"image":"images/your-file.webp"` to that phone in `products.json`.
+
+Photos also let Google show the phone as a product with a picture in search results. Use your own photos, not ones copied from Apple, Samsung or other shops.
+
+## Built for search and AI answer engines
+
+- Every phone has its own page (`/phones/<name>/`) with a clear title, price and description.
+- Schema.org structured data: `MobilePhoneStore` (address and phone), `Product` + `Offer` (KES price, refurbished condition), `ItemList`, `FAQPage`, `BreadcrumbList`, `WebSite` search.
+- An FAQ that answers itself from the data ("cheapest iPhone", "iPhone 18 Pro Max price", "where are you located"…).
+- A plain HTML price table, `sitemap.xml`, `robots.txt`, and `llms.txt`: a markdown summary with the full price list for ChatGPT, Perplexity, Gemini and others.
+- About 14 KB gzipped for the home page, with no web fonts, no image downloads and no JS frameworks.
+
+## Run locally
+
+```bash
+node build.mjs && npx serve dist
+```
+
+## Going live (one-time)
+
+GitHub repo → **Settings → Pages → Build and deployment → Source: GitHub Actions**. Every push to `main` then deploys to <https://wachirachris.github.io/GRISS-GADGETS/>. To use your own domain (e.g. `grissgadgets.co.ke`), add it under Settings → Pages. Also set `siteUrl` in `site.config.json`.
