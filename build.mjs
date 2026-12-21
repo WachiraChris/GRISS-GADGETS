@@ -43,12 +43,43 @@ const products = raw.map((p) => {
   const slug = slugify(fullName);
   const hex = p.color ? COLORS[p.color.toLowerCase()] || '#777' : palette[hash(slug) % palette.length];
   const condition = p.condition || (isApple ? '' : 'Original Samsung Refurbished');
-  return { ...p, isApple, gen, variant, family, series, title, fullName, slug, style, hex, condition,
+  const year = isApple ? 2008 + gen : 2000 + gen; // iPhone 11 = 2019, Galaxy S20 = 2020
+  return { ...p, isApple, gen, year, variant, family, series, title, fullName, slug, style, hex, condition,
     brandLabel: isApple ? 'iPhone' : 'Samsung' };
 });
 products.sort((a, b) => b.gen - a.gen || b.price - a.price);
 const bySlug = new Set();
 for (const p of products) { if (bySlug.has(p.slug)) throw new Error(`Duplicate product: ${p.slug}`); bySlug.add(p.slug); }
+
+/* ---------- group variants into models (one card / page per model) ---------- */
+const models = [];
+for (const p of products) {
+  let m = models.find((x) => x.family === p.family);
+  if (!m) {
+    const slug = slugify(p.family);
+    const palette = PALETTE[p.style.startsWith('sg') ? 'sg' : p.style];
+    m = { family: p.family, slug, fullName: `${p.isApple ? 'Apple' : 'Samsung'} ${p.family}`, isApple: p.isApple, brandLabel: p.brandLabel,
+      series: p.series, gen: p.gen, year: p.year, variant: p.variant, style: p.style, condition: p.condition, hex: palette[hash(slug) % palette.length], variants: [] };
+    models.push(m);
+  }
+  p.model_ = m;
+  m.variants.push(p);
+}
+for (const m of models) {
+  for (const v of m.variants) if (!v.color) v.hex = m.hex;
+  m.variants.sort((a, b) => a.price - b.price);
+  m.min = m.variants[0].price;
+  m.max = m.variants[m.variants.length - 1].price;
+  m.storages = [...new Set(m.variants.map((v) => v.storage).filter(Boolean))].sort((a, b) => a - b);
+  m.sims = [...new Set(m.variants.map((v) => v.sim).filter(Boolean))];
+  m.colors = [...new Set(m.variants.map((v) => v.color).filter(Boolean))];
+  m.image = m.variants.find((v) => v.image)?.image;
+  m.hex = m.variants[0].hex;
+}
+models.sort((a, b) => b.year - a.year || b.max - a.max);
+const mIphones = models.filter((m) => m.isApple), mSamsungs = models.filter((m) => !m.isApple);
+const optLabel = (v) => [v.storage ? `${v.storage}GB` : '', v.sim, v.color].filter(Boolean).join(' · ');
+const pageUrl = (m, v) => `${SITE}/phones/${m.slug}/${v && m.variants.length > 1 ? `?v=${v.slug}` : ''}`;
 
 const iphones = products.filter((p) => p.isApple);
 const samsungs = products.filter((p) => !p.isApple);
@@ -167,17 +198,18 @@ const footer = (root) => `
 <script>window.GG=${json({ name: cfg.name, wa: cfg.whatsapp, cur: cfg.currency, root })}</script>
 </body></html>`;
 
-/* ---------- product card ---------- */
-const card = (p, root) => `<article class="card" data-id="${p.slug}" data-brand="${p.brandLabel}" data-series="${esc(p.series)}" data-storage="${p.storage || ''}" data-price="${p.price}" data-gen="${p.gen}" data-name="${esc(p.fullName)}" data-search="${esc((p.fullName + ' ' + p.series + ' ' + p.variant).toLowerCase())}">
-  <a class="card-art" href="${root}phones/${p.slug}/" tabindex="-1" aria-hidden="true">${art(p, root)}</a>
+/* ---------- model card ---------- */
+const waIcon = `<svg viewBox="0 0 32 32" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3Zm5.8 15.7c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.6.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.4 6.4 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.6 4.9c2 .9 2.9 1 3.9.8a3.3 3.3 0 0 0 2.2-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.1-.3-.2-.6-.4Z"/></svg>`;
+const card = (m, root) => `<article class="card" data-id="${m.slug}" data-brand="${m.brandLabel}" data-series="${esc(m.series)}" data-gen="${m.year}" data-price="${m.min}" data-vars="${esc(JSON.stringify(m.variants.map((v) => [v.storage || 0, v.price])))}" data-search="${esc([m.fullName, m.series, m.variant, ...m.variants.map(optLabel)].join(' ').toLowerCase())}">
+  <a class="card-art" href="${root}phones/${m.slug}/" tabindex="-1" aria-hidden="true">${art(m, root)}</a>
   <div class="card-body">
-    <div class="badges">${badges(p)}</div>
-    <h3><a href="${root}phones/${p.slug}/">${esc(p.family)}</a></h3>
-    <p class="spec">${p.storage ? `${p.storage}GB` : 'Storage: ask'}${p.sim ? ` · ${esc(p.sim)}` : ''}</p>
-    <p class="price">${fmt(p.price)}</p>
+    <div class="badges">${m.condition ? '<span class="badge b-ok">Refurbished</span>' : ''}${m.variants.length > 1 ? `<span class="badge">${m.variants.length} options</span>` : ''}</div>
+    <h3><a href="${root}phones/${m.slug}/">${esc(m.family)}</a></h3>
+    <p class="spec">${m.storages.length ? m.storages.map((x) => `${x}GB`).join(' · ') : 'Storage: ask'}${m.colors.length ? `<span class="dots">${m.variants.filter((v, i, a) => v.color && a.findIndex((w) => w.color === v.color) === i).map((v) => `<i style="background:${v.hex}" title="${esc(v.color)}"></i>`).join('')}</span>` : ''}</p>
+    <p class="price"><small data-from${m.variants.length > 1 ? '' : ' hidden'}>From</small> <span data-p>${fmt(m.min)}</span></p>
     <div class="card-act">
-      <a class="btn wa sm" href="${wa(enquiry(p))}" rel="noopener" aria-label="Order ${esc(p.fullName)} on WhatsApp">Order</a>
-      <button class="btn ghost sm" type="button" data-add="${p.slug}" aria-pressed="false" aria-label="Add ${esc(p.fullName)} to my list"><span>+ List</span></button>
+      <a class="btn sm" href="${root}phones/${m.slug}/">${m.variants.length > 1 ? 'Choose options' : 'View phone'}</a>
+      <a class="btn wa sm icon" href="${wa(`Hi ${cfg.name}, I'm interested in the ${m.fullName}. Which options do you have?`)}" rel="noopener" aria-label="Ask about the ${esc(m.fullName)} on WhatsApp">${waIcon}</a>
     </div>
   </div>
 </article>`;
@@ -210,6 +242,19 @@ const productLd = (p, withContext = true) => ({
   },
 });
 
+const variantLd = (m, v) => ({ ...productLd(v, false), url: pageUrl(m, v) });
+const groupLd = (m) => ({
+  '@context': 'https://schema.org', '@type': 'ProductGroup', name: m.fullName, productGroupID: m.slug, url: pageUrl(m),
+  brand: { '@type': 'Brand', name: m.isApple ? 'Apple' : 'Samsung' },
+  description: `${m.fullName}${m.condition ? ` (${m.condition.toLowerCase()})` : ''} at ${cfg.name}, ${cfg.countryName}: ${m.variants.map((v) => `${optLabel(v) || 'standard'} ${fmt(v.price)}`).join('; ')}.`,
+  variesBy: [m.storages.length > 1 && 'https://schema.org/size', m.colors.length > 1 && 'https://schema.org/color', m.sims.length > 1 && 'SIM'].filter(Boolean),
+  hasVariant: m.variants.map((v) => variantLd(m, v)),
+});
+const modelSummaryLd = (m) => ({
+  '@type': 'Product', name: m.fullName, url: pageUrl(m), brand: { '@type': 'Brand', name: m.isApple ? 'Apple' : 'Samsung' },
+  offers: { '@type': 'AggregateOffer', lowPrice: m.min, highPrice: m.max, offerCount: m.variants.length, priceCurrency: cfg.currency, availability: 'https://schema.org/InStock' },
+});
+
 /* ---------- FAQ (answers generated from the live data) ---------- */
 const cI = cheapest(iphones), cS = cheapest(samsungs), newestI = iphones.filter((p) => p.gen === iphones[0].gen), newestS = samsungs[0];
 const faqs = [
@@ -217,7 +262,7 @@ const faqs = [
   ['What is the cheapest Samsung Galaxy phone at Griss Gadgets?', `The ${cS.title} at ${fmt(cS.price)}. Samsung Galaxy S-series phones start from ${fmt(cS.price)}; the newest, the ${newestS.family}, is ${fmt(newestS.price)}.`],
   [`How much is the iPhone ${iphones[0].gen} Pro Max in ${cfg.countryName}?`, `At ${cfg.name} the iPhone ${iphones[0].gen} Pro Max costs from ${fmt(cheapest(newestI.filter((p) => p.variant === 'Pro Max')).price)} (256GB eSIM) up to ${fmt(priciest(newestI).price)} for 512GB. The iPhone ${iphones[0].gen} Pro 256GB is ${fmt(cheapest(newestI.filter((p) => p.variant === 'Pro')).price)}.`],
   ['Are the Samsung phones original?', `Yes. ${cfg.name} sells original Samsung refurbished phones — genuine Samsung Galaxy devices, not copies.`],
-  ['How do I order a phone from Griss Gadgets?', `Tap "Order" on any phone to send a WhatsApp message to ${cfg.phone}, or call ${cfg.phone}. You can also add several phones to "My list" and send the whole list in one WhatsApp message.`],
+  ['How do I order a phone from Griss Gadgets?', `Open any phone, choose the storage, SIM and colour you want, then tap "Order on WhatsApp" to message ${cfg.phone}, or call ${cfg.phone}. You can also add several phones to "My list" and send the whole list in one WhatsApp message.`],
   ['What is the difference between eSIM and physical SIM iPhones?', 'An eSIM iPhone has no SIM tray — your line is activated digitally (Safaricom, Airtel and Telkom Kenya support eSIM). A physical-SIM model has a tray for a normal SIM card. This is why the same iPhone 17 Pro Max can have two different prices.'],
   ['What does Dual SIM mean on a Samsung Galaxy?', 'Dual SIM phones take two SIM cards (for example Safaricom and Airtel) at the same time. Single SIM models take one.'],
   ...(cfg.address ? [[`Where is ${cfg.name} located?`, `${cfg.name} is at ${cfg.address}, ${cfg.city || cfg.countryName}. Call or WhatsApp ${cfg.phone} before you come to confirm the phone you want is in stock.`]] : []),
@@ -237,7 +282,7 @@ const index = head({
   desc: cfg.description, path: '/', root: '',
   ld: [store,
     { '@context': 'https://schema.org', '@type': 'WebSite', name: cfg.name, url: `${SITE}/`, potentialAction: { '@type': 'SearchAction', target: `${SITE}/?q={search_term_string}`, 'query-input': 'required name=search_term_string' } },
-    { '@context': 'https://schema.org', '@type': 'ItemList', name: `${cfg.name} phone price list`, numberOfItems: products.length, itemListElement: products.map((p, i) => ({ '@type': 'ListItem', position: i + 1, item: productLd(p, false) })) },
+    { '@context': 'https://schema.org', '@type': 'ItemList', name: `${cfg.name} phone price list`, numberOfItems: models.length, itemListElement: models.map((m, i) => ({ '@type': 'ListItem', position: i + 1, item: modelSummaryLd(m) })) },
     faqLd],
 }) + `
 <main id="main">
@@ -246,14 +291,14 @@ const index = head({
     <div class="hero-copy">
       <p class="eyebrow up" style="--d:0"><span class="dot" aria-hidden="true"></span>${cfg.address ? `${esc(cfg.address)}, ${esc(cfg.city || '')} · ` : ''}Prices updated ${updated}</p>
       <h1 class="up" style="--d:1">Original iPhones &amp; Samsung Galaxy phones, <span>priced honestly.</span></h1>
-      <p class="lead up" style="--d:2">${products.length} phones to choose from — from the iPhone 11 to the brand-new iPhone ${iphones[0].gen} Pro Max, and Galaxy S20 to S${newestS.gen} Ultra. Pick one, tap order, and we'll sort you out on WhatsApp.</p>
+      <p class="lead up" style="--d:2">${models.length} models to choose from — from the iPhone 11 to the brand-new iPhone ${iphones[0].gen} Pro Max, and Galaxy S20 to S${newestS.gen} Ultra. Pick a model, choose your storage and colour, and we'll sort you out on WhatsApp.</p>
       <div class="hero-cta up" style="--d:3">
         <a class="btn primary lg" href="#phones">Browse phones</a>
         <a class="btn wa lg" href="${wa(`Hi ${cfg.name}, I'd like to ask about a phone.`)}" rel="noopener">WhatsApp us</a>
       </div>
       <ul class="stats up" style="--d:4" aria-label="Quick facts">
-        <li><strong data-countup="${iphones.length}">${iphones.length}</strong><span>iPhone deals</span></li>
-        <li><strong data-countup="${samsungs.length}">${samsungs.length}</strong><span>Galaxy deals</span></li>
+        <li><strong data-countup="${mIphones.length}">${mIphones.length}</strong><span>iPhone models</span></li>
+        <li><strong data-countup="${mSamsungs.length}">${mSamsungs.length}</strong><span>Galaxy models</span></li>
         <li><strong data-countup="${minPrice}">${fmt(minPrice).replace(cfg.currency + ' ', '')}</strong><span>${cfg.currency} starting price</span></li>
       </ul>
     </div>
@@ -264,7 +309,7 @@ const index = head({
 <section class="shop wrap" id="phones" aria-labelledby="phones-h">
   <div class="shop-head">
     <h2 id="phones-h">All phones</h2>
-    <p class="muted" aria-live="polite"><span data-result>${products.length}</span> phones</p>
+    <p class="muted" aria-live="polite"><span data-result>${models.length}</span> models</p>
   </div>
   <form class="filters" role="search" onsubmit="return false">
     <label class="search"><span class="sr">Search phones</span>
@@ -280,7 +325,7 @@ const index = head({
     <label class="sel"><span class="sr">Sort</span><select data-f="sort"><option value="new">Newest first</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></label>
   </form>
   <div class="grid" data-grid>
-${products.map((p) => card(p, '')).join('\n')}
+${models.map((m) => card(m, '')).join('\n')}
   </div>
   <div class="empty" data-empty hidden>
     <p><strong>No phones match that.</strong> Try another search, or ask us — we may be able to source it.</p>
@@ -300,51 +345,64 @@ ${products.map((p) => card(p, '')).join('\n')}
 </main>` + footer('');
 writeFileSync(join(OUT, 'index.html'), index);
 
-for (const p of products) {
+const optGroup = (m, key, label, fmtv) => {
+  const vals = [...new Set(m.variants.map((v) => v[key]).filter(Boolean))];
+  if (key === 'storage') vals.sort((a, b) => a - b);
+  if (vals.length < 2) return '';
+  return `<fieldset class="opts"><legend>${label}: <b data-sel="${key}"></b></legend><div>${vals.map((val) => {
+    const v = m.variants.find((x) => x[key] === val);
+    return `<button type="button" class="opt" data-opt="${key}" data-val="${esc(val)}" aria-pressed="false">${key === 'color' ? `<i style="background:${v.hex}"></i>` : ''}${esc(fmtv(val))}</button>`;
+  }).join('')}</div></fieldset>`;
+};
+
+for (const m of models) {
   const root = '../../';
-  const related = products.filter((q) => q !== p && (q.series === p.series || q.family === p.family)).slice(0, 4);
-  const also = related.length ? related : products.filter((q) => q !== p && q.brand === p.brand && Math.abs(q.price - p.price) < 20000).slice(0, 4);
-  const variants = products.filter((q) => q.family === p.family);
-  const desc = `${p.fullName}${p.condition ? ` (${p.condition.toLowerCase()})` : ''} for ${fmt(p.price)} at ${cfg.name}, ${cfg.countryName}. Order on WhatsApp ${cfg.phone}.`;
+  const near = models.filter((q) => q !== m && q.isApple === m.isApple).sort((a, b) => Math.abs(a.min - m.min) - Math.abs(b.min - m.min)).slice(0, 4);
+  const v0 = m.variants[0];
+  const range = m.min === m.max ? fmt(m.min) : `${fmt(m.min)} – ${fmt(m.max)}`;
+  const desc = `${m.fullName}${m.condition ? ` (${m.condition.toLowerCase()})` : ''} price in ${cfg.countryName}: ${range} at ${cfg.name}, ${cfg.city || cfg.countryName}. ${m.variants.length > 1 ? `${m.variants.length} options. ` : ''}Order on WhatsApp ${cfg.phone}.`;
+  const data = m.variants.map((v) => ({ id: v.slug, name: v.fullName, price: v.price, storage: v.storage ? String(v.storage) : '', sim: v.sim || '', color: v.color || '', hex: v.hex, style: v.style }));
+  const fixed = [m.storages.length === 1 && ['Storage', `${m.storages[0]}GB`], m.sims.length === 1 && ['SIM', m.sims[0]], m.colors.length === 1 && ['Colour', m.colors[0]]].filter(Boolean);
   const html = head({
-    title: `${p.fullName} price in ${cfg.countryName} — ${fmt(p.price)} | ${cfg.name}`,
-    desc, path: `/phones/${p.slug}/`, root,
-    ld: [productLd(p), { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    title: `${m.fullName} price in ${cfg.countryName} — ${m.variants.length > 1 ? 'from ' : ''}${fmt(m.min)} | ${cfg.name}`,
+    desc, path: `/phones/${m.slug}/`, root,
+    ld: [groupLd(m), { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: cfg.name, item: `${SITE}/` },
-      { '@type': 'ListItem', position: 2, name: p.series, item: `${SITE}/?series=${encodeURIComponent(p.series)}` },
-      { '@type': 'ListItem', position: 3, name: p.title, item: `${SITE}/phones/${p.slug}/` }] }],
+      { '@type': 'ListItem', position: 2, name: m.family, item: pageUrl(m) }] }],
   }) + `
-<main id="main" class="wrap pdp">
-  <nav class="crumbs" aria-label="Breadcrumb"><a href="${root}">Home</a> / <a href="${root}?series=${encodeURIComponent(p.series)}#phones">${esc(p.series)}</a> / <span aria-current="page">${esc(p.title)}</span></nav>
+<main id="main" class="wrap pdp" data-model="${m.slug}">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="${root}">Home</a> / <a href="${root}?series=${encodeURIComponent(m.series)}#phones">${esc(m.series)}</a> / <span aria-current="page">${esc(m.family)}</span></nav>
   <div class="pdp-in">
-    <div class="pdp-art">${art(p, root, 'art big')}</div>
+    <div class="pdp-art">${art(v0.image ? v0 : { ...m, hex: v0.hex }, root, 'art big')}</div>
     <div class="pdp-info">
-      <div class="badges">${badges(p)}</div>
-      <h1>${esc(p.fullName)}</h1>
-      <p class="pdp-price">${fmt(p.price)}</p>
-      <p class="lead">The ${esc(p.fullName)} costs <strong>${fmt(p.price)}</strong> at ${esc(cfg.name)}${p.condition ? `. It is an ${esc(p.condition.toLowerCase())} phone` : ''}. Price as of ${updated}.</p>
-      ${variants.length > 1 ? `<div class="variants" role="group" aria-label="Other options"><p class="small muted">Other options for ${esc(p.family)}</p>${variants.map((v) => `<a class="chip${v === p ? ' on' : ''}" href="${root}phones/${v.slug}/"${v === p ? ' aria-current="page"' : ''}>${[v.storage ? v.storage + 'GB' : '', v.sim, v.color].filter(Boolean).join(' · ')} <b>${fmt(v.price)}</b></a>`).join('')}</div>` : ''}
+      ${m.condition ? '<div class="badges"><span class="badge b-ok">Original Samsung Refurbished</span></div>' : ''}
+      <h1>${esc(m.fullName)}</h1>
+      <p class="pdp-price" data-vprice aria-live="polite">${fmt(v0.price)}</p>
+      <p class="lead">${m.variants.length > 1 ? `The ${esc(m.fullName)} costs ${range} at ${esc(cfg.name)}, depending on the option you choose.` : `The ${esc(m.fullName)} costs ${fmt(m.min)} at ${esc(cfg.name)}.`}</p>
+      <form class="picker" onsubmit="return false">
+        ${optGroup(m, 'storage', 'Storage', (x) => `${x}GB`)}
+        ${optGroup(m, 'sim', 'SIM', (x) => x)}
+        ${optGroup(m, 'color', 'Colour', (x) => x)}
+      </form>
       <div class="pdp-act">
-        <a class="btn wa lg" href="${wa(enquiry(p))}" rel="noopener">Order on WhatsApp</a>
+        <a class="btn wa lg" data-vwa href="${wa(enquiry(v0))}" rel="noopener">Order on WhatsApp</a>
+        <button class="btn ghost lg" type="button" data-add="${v0.slug}" data-name="${esc(v0.fullName)}" data-price="${v0.price}" data-hex="${v0.hex}" data-style="${v0.style}" aria-pressed="false"><span>+ Add to list</span></button>
         <a class="btn ghost lg" href="${tel}">Call ${esc(cfg.phone)}</a>
-        <button class="btn ghost lg" type="button" data-add="${p.slug}" data-name="${esc(p.fullName)}" data-price="${p.price}" aria-pressed="false"><span>+ Add to list</span></button>
       </div>
       <table class="specs"><caption class="sr">Specifications</caption><tbody>
-        <tr><th scope="row">Brand</th><td>${p.isApple ? 'Apple' : 'Samsung'}</td></tr>
-        <tr><th scope="row">Model</th><td>${esc(p.family)}</td></tr>
-        <tr><th scope="row">Storage</th><td>${p.storage ? p.storage + 'GB' : 'Ask us'}</td></tr>
-        ${p.sim ? `<tr><th scope="row">SIM</th><td>${esc(p.sim)}</td></tr>` : ''}
-        ${p.color ? `<tr><th scope="row">Colour</th><td>${esc(p.color)}</td></tr>` : ''}
-        ${p.condition ? `<tr><th scope="row">Condition</th><td>${esc(p.condition)}</td></tr>` : ''}
-        <tr><th scope="row">Price</th><td>${fmt(p.price)}</td></tr>
+        <tr><th scope="row">Model</th><td>${esc(m.fullName)}</td></tr>
+        ${fixed.map(([k, val]) => `<tr><th scope="row">${k}</th><td>${esc(val)}</td></tr>`).join('')}
+        ${m.condition ? `<tr><th scope="row">Condition</th><td>${esc(m.condition)}</td></tr>` : ''}
+        <tr><th scope="row">Location</th><td>${esc([cfg.address, cfg.city].filter(Boolean).join(', ') || cfg.countryName)}</td></tr>
       </tbody></table>
-      <p class="small muted">Image is an illustration; actual colour may vary. Confirm availability on WhatsApp before paying.</p>
+      <p class="small muted">Image is an illustration; actual colour may vary.</p>
     </div>
   </div>
-  ${also.length ? `<section class="section" aria-labelledby="rel-h"><h2 id="rel-h">You might also like</h2><div class="grid">${also.map((q) => card(q, root)).join('')}</div></section>` : ''}
+  <script type="application/json" id="variants">${json(data)}</script>
+  ${near.length ? `<section class="section" aria-labelledby="rel-h"><h2 id="rel-h">You might also like</h2><div class="grid">${near.map((q) => card(q, root)).join('')}</div></section>` : ''}
 </main>` + footer(root);
-  mkdirSync(join(OUT, 'phones', p.slug), { recursive: true });
-  writeFileSync(join(OUT, 'phones', p.slug, 'index.html'), html);
+  mkdirSync(join(OUT, 'phones', m.slug), { recursive: true });
+  writeFileSync(join(OUT, 'phones', m.slug, 'index.html'), html);
 }
 
 /* ---------- 404, sitemap, robots, llms.txt, manifest ---------- */
@@ -352,11 +410,11 @@ writeFileSync(join(OUT, '404.html'), head({ title: `Page not found | ${cfg.name}
   .replace('<link rel="canonical"', '<meta name="robots" content="noindex"><link rel="canonical"') +
   `<main id="main" class="wrap section"><h1>That page isn't here</h1><p>The phone may have sold out. <a href="${SITE}/">See all phones</a>.</p></main>` + footer(`${SITE}/`));
 
-const urls = ['/', ...products.map((p) => `/phones/${p.slug}/`)];
+const urls = ['/', ...models.map((m) => `/phones/${m.slug}/`)];
 writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITE}${u}</loc><lastmod>${cfg.pricesUpdated}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 writeFileSync(join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 
-const md = (list) => list.map((p) => `- [${p.title}](${SITE}/phones/${p.slug}/): ${fmt(p.price)}${p.condition ? ` (${p.condition})` : ''}`).join('\n');
+const md = (list) => list.map((m) => `- [${m.family}](${pageUrl(m)}): ${m.variants.map((v) => `${optLabel(v) || 'standard'} ${fmt(v.price)}`).join('; ')}`).join('\n');
 writeFileSync(join(OUT, 'llms.txt'), `# ${cfg.name}
 
 > ${cfg.description}
@@ -369,11 +427,11 @@ writeFileSync(join(OUT, 'llms.txt'), `# ${cfg.name}
 
 ## iPhone prices
 
-${md(iphones)}
+${md(mIphones)}
 
 ## Samsung Galaxy prices (original Samsung refurbished)
 
-${md(samsungs)}
+${md(mSamsungs)}
 
 ## FAQ
 
@@ -383,4 +441,4 @@ ${faqs.map(([q, a]) => `### ${q}\n${a}`).join('\n\n')}
 writeFileSync(join(OUT, 'manifest.webmanifest'), JSON.stringify({ name: cfg.name, short_name: 'Griss', start_url: './', display: 'standalone', background_color: '#f6f5f2', theme_color: '#0e0f12', icons: [{ src: 'assets/icon.svg', sizes: 'any', type: 'image/svg+xml' }] }, null, 2));
 writeFileSync(join(OUT, '.nojekyll'), '');
 
-console.log(`Built ${products.length} products → ${OUT}/ (site: ${SITE})`);
+console.log(`Built ${models.length} models / ${products.length} options → ${OUT}/ (site: ${SITE})`);

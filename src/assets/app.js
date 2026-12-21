@@ -16,8 +16,16 @@
 
   // Product info comes from whichever element on the page describes it.
   const info = (id) => {
-    const el = $(`.card[data-id="${CSS.escape(id)}"]`) || $(`[data-add="${CSS.escape(id)}"][data-name]`);
-    return el ? { id, name: el.dataset.name, price: +el.dataset.price } : null;
+    const el = $(`[data-add="${CSS.escape(id)}"][data-name]`);
+    return el ? { id, name: el.dataset.name, price: +el.dataset.price, hex: el.dataset.hex, style: el.dataset.style } : null;
+  };
+  const mini = (item) => {
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 120 240'); svg.setAttribute('class', 'art'); svg.setAttribute('aria-hidden', 'true');
+    svg.style.setProperty('--c', item.hex || '#444');
+    const use = document.createElementNS(NS, 'use'); use.setAttribute('href', `#${item.style || 'ip-base'}`);
+    svg.append(use); return svg;
   };
 
   const syncButtons = () => {
@@ -42,8 +50,7 @@
     }
     for (const item of list) {
       const li = document.createElement('li');
-      const art = $(`.card[data-id="${CSS.escape(item.id)}"] .art`) || $('.pdp-art .art');
-      if (art && $(`.card[data-id="${CSS.escape(item.id)}"]`)) li.append(art.cloneNode(true));
+      li.append(mini(item));
       const d = document.createElement('div');
       const s = document.createElement('strong'); s.textContent = item.name;
       const p = document.createElement('span'); p.textContent = money(item.price);
@@ -119,13 +126,19 @@
       let shown = 0;
       for (const c of cards) {
         const d = c.dataset;
-        const ok = (!brand || d.brand === brand) &&
+        const vars = c._v || (c._v = JSON.parse(d.vars));
+        const fit = vars.filter(([st, pr]) => (!f.storage.value || String(st) === f.storage.value) && pr <= max);
+        const ok = fit.length > 0 && (!brand || d.brand === brand) &&
           (!f.series.value || d.series === f.series.value) &&
-          (!f.storage.value || d.storage === f.storage.value) &&
-          +d.price <= max &&
           terms.every((t) => d.search.includes(t));
         c.hidden = !ok;
-        if (ok) shown++;
+        if (ok) {
+          shown++;
+          const lo = Math.min(...fit.map((x) => x[1]));
+          d.price = lo;
+          $('[data-p]', c).textContent = money(lo);
+          $('[data-from]', c).hidden = new Set(fit.map((x) => x[1])).size < 2 && fit.length < 2;
+        }
       }
       const s = f.sort.value;
       const sorted = [...cards].sort((a, b) =>
@@ -171,6 +184,41 @@
   }
 
   syncButtons();
+
+  /* ---------- product page: option picker ---------- */
+  const vdata = $('#variants');
+  if (vdata) {
+    const vs = JSON.parse(vdata.textContent);
+    const keys = ['storage', 'sim', 'color'];
+    let cur = vs.find((v) => v.id === new URLSearchParams(location.search).get('v')) || vs[0];
+    const addBtn = $('.pdp-act [data-add]'), waBtn = $('[data-vwa]'), priceEl = $('[data-vprice]'), artEl = $('.pdp-art .art');
+    const render = (initial) => {
+      priceEl.textContent = money(cur.price);
+      if (!initial && !reduce) { priceEl.classList.remove('flash'); void priceEl.offsetWidth; priceEl.classList.add('flash'); }
+      waBtn.href = `https://wa.me/${G.wa}?text=${encodeURIComponent(`Hi ${G.name}, is the ${cur.name} (${money(cur.price)}) available?`)}`;
+      Object.assign(addBtn.dataset, { add: cur.id, name: cur.name, price: cur.price, hex: cur.hex, style: cur.style });
+      if (artEl && artEl.tagName.toLowerCase() === 'svg') artEl.style.setProperty('--c', cur.hex);
+      $$('.opt').forEach((b) => {
+        const k = b.dataset.opt, val = b.dataset.val;
+        b.setAttribute('aria-pressed', cur[k] === val);
+        const exists = vs.some((v) => v[k] === val && keys.every((o) => o === k || !cur[o] || v[o] === cur[o]));
+        b.classList.toggle('alt', !exists);
+      });
+      $$('[data-sel]').forEach((el) => { const k = el.dataset.sel; el.textContent = k === 'storage' ? `${cur[k]}GB` : cur[k]; });
+      if (!initial) history.replaceState(null, '', `?v=${cur.id}`);
+      syncButtons();
+    };
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('.opt');
+      if (!b) return;
+      const k = b.dataset.opt, val = b.dataset.val;
+      const cands = vs.filter((v) => v[k] === val);
+      const score = (v) => keys.reduce((n, o) => n + (o !== k && v[o] === cur[o] ? 1 : 0), 0);
+      cur = cands.sort((a, b2) => score(b2) - score(a) || a.price - b2.price)[0];
+      render();
+    });
+    render(true);
+  }
 
   /* ---------- motion ---------- */
   const top = $('.top');

@@ -19,7 +19,7 @@ Edit **`data/products.json`**. Each phone is one line:
 - `price`: KES, numbers only
 - `image`: optional, e.g. `"images/s24-ultra.webp"` (see below)
 
-To remove a sold-out phone, delete its line. To change when the prices were updated, edit `pricesUpdated` in **`site.config.json`**. That file also holds the shop name, phone, WhatsApp number, address and opening hours.
+Lines with the same `brand` + `model` are grouped automatically into **one card and one page** (e.g. `/phones/iphone-14/`). On that page the buyer picks the storage, SIM and colour, and the price updates. To add a new colour or storage for a model, just add another line with the same model name. To remove a sold-out option, delete its line. To change when the prices were updated, edit `pricesUpdated` in **`site.config.json`**. That file also holds the shop name, phone, WhatsApp number, address and opening hours.
 
 Commit the change on GitHub (you can edit the file right in the browser). The site rebuilds and goes live within about a minute.
 
@@ -34,7 +34,7 @@ Photos also let Google show the phone as a product with a picture in search resu
 
 ## Built for search and AI answer engines
 
-- Every phone has its own page (`/phones/<name>/`) with a clear title, price and description.
+- Every model has its own page (`/phones/<model>/`) with a clear title, price range and description. Each option is listed in the structured data (`ProductGroup` with variants).
 - Schema.org structured data: `MobilePhoneStore` (address and phone), `Product` + `Offer` (KES price, refurbished condition), `ItemList`, `FAQPage`, `BreadcrumbList`, `WebSite` search.
 - An FAQ that answers itself from the data ("cheapest iPhone", "iPhone 18 Pro Max price", "where are you located"…).
 - `sitemap.xml`, `robots.txt`, and `llms.txt`: a markdown summary with the full price list for ChatGPT, Perplexity, Gemini and others.
