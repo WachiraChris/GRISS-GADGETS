@@ -261,8 +261,6 @@ const index = head({
   </div>
 </section>
 
-<div class="ticker" aria-label="Featured deals"><div class="ticker-track">${[0, 1].map((n) => `<ul${n ? ' aria-hidden="true"' : ''}>${[...new Map(products.map((p) => [p.family, p])).values()].sort((a, b) => b.gen - a.gen).slice(0, 14).map((p) => `<li><a href="phones/${p.slug}/"${n ? ' tabindex="-1"' : ''}>${esc(p.family)} <b>${fmt(cheapest(products.filter((q) => q.family === p.family)).price)}</b></a></li>`).join('')}</ul>`).join('')}</div></div>
-
 <section class="shop wrap" id="phones" aria-labelledby="phones-h">
   <div class="shop-head">
     <h2 id="phones-h">All phones</h2>
