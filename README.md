@@ -37,7 +37,7 @@ Photos also let Google show the phone as a product with a picture in search resu
 - Every phone has its own page (`/phones/<name>/`) with a clear title, price and description.
 - Schema.org structured data: `MobilePhoneStore` (address and phone), `Product` + `Offer` (KES price, refurbished condition), `ItemList`, `FAQPage`, `BreadcrumbList`, `WebSite` search.
 - An FAQ that answers itself from the data ("cheapest iPhone", "iPhone 18 Pro Max price", "where are you located"…).
-- A plain HTML price table, `sitemap.xml`, `robots.txt`, and `llms.txt`: a markdown summary with the full price list for ChatGPT, Perplexity, Gemini and others.
+- `sitemap.xml`, `robots.txt`, and `llms.txt`: a markdown summary with the full price list for ChatGPT, Perplexity, Gemini and others.
 - About 14 KB gzipped for the home page, with no web fonts, no image downloads and no JS frameworks.
 
 ## Run locally

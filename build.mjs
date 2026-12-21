@@ -118,7 +118,7 @@ ${SPRITE}
   <div class="wrap top-in">
     <a class="logo" href="${root}" aria-label="${esc(cfg.name)} home"><span class="logo-mark" aria-hidden="true">G</span><span>Griss<b>Gadgets</b></span></a>
     <nav class="top-nav" aria-label="Main">
-      <a href="${root}#phones">Phones</a><a href="${root}#price-list">Price list</a><a href="${root}#faq">FAQ</a><a href="${root}#contact">Contact</a>
+      <a href="${root}#phones">Phones</a><a href="${root}#faq">FAQ</a><a href="${root}#contact">Contact</a>
     </nav>
     <div class="top-act">
       <a class="btn ghost hide-sm" href="${tel}">☎ ${esc(cfg.phone)}</a>
@@ -285,19 +285,6 @@ ${products.map((p) => card(p, '')).join('\n')}
   <div class="empty" data-empty hidden>
     <p><strong>No phones match that.</strong> Try another search, or ask us — we may be able to source it.</p>
     <button class="btn ghost" type="button" data-reset>Reset filters</button>
-  </div>
-</section>
-
-<section class="wrap section" id="price-list" aria-labelledby="pl-h">
-  <h2 id="pl-h">Full price list</h2>
-  <p class="muted">Every phone and price on one page, as of ${updated}. Prices in ${cfg.currency}.</p>
-  <div class="tables">
-  ${[['iPhone prices', iphones], ['Samsung Galaxy prices (original refurbished)', samsungs]].map(([cap, list]) => `
-  <div class="table-wrap"><table>
-    <caption>${cap}</caption>
-    <thead><tr><th scope="col">Phone</th><th scope="col">Storage</th><th scope="col">SIM / colour</th><th scope="col" class="num">Price</th></tr></thead>
-    <tbody>${list.map((p) => `<tr><th scope="row"><a href="phones/${p.slug}/">${esc(p.family)}</a></th><td>${p.storage ? p.storage + 'GB' : '—'}</td><td>${esc([p.sim, p.color].filter(Boolean).join(', ') || '—')}</td><td class="num">${fmt(p.price)}</td></tr>`).join('')}</tbody>
-  </table></div>`).join('')}
   </div>
 </section>
 
