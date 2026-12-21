@@ -16,6 +16,7 @@ const json = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
 const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 const wa = (text) => `https://wa.me/${cfg.whatsapp}?text=${encodeURIComponent(text)}`;
 const tel = `tel:${cfg.phoneIntl}`;
+const TRUCK = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 5h11v3h3.6L21 12.2V17h-2.1a2.5 2.5 0 0 1-4.8 0H9.9a2.5 2.5 0 0 1-4.8 0H3V5Zm2 2v8h.3a2.5 2.5 0 0 1 4.4 0H12V7H5Zm9 3v5h.3a2.5 2.5 0 0 1 4.4 0h.3v-2.1L16.6 10H14ZM7.5 16a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm9 0a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Z"/></svg>';
 
 const COLORS = { burgundy: '#6b1f2e', black: '#1c1d20', blue: '#2d4a6b', silver: '#d9dbde' };
 const PALETTE = {
@@ -167,7 +168,7 @@ const footer = (root) => `
   <div class="wrap foot-in">
     <div>
       <a class="logo" href="${root}"><span class="logo-mark" aria-hidden="true">G</span><span>Griss<b>Gadgets</b></span></a>
-      <p>${esc(cfg.tagline)}.${cfg.address ? `<br><strong>Visit us:</strong> ${esc(cfg.address)}${cfg.city ? `, ${esc(cfg.city)}` : ''}` : ''}${cfg.openingHours ? `<br>Open: ${esc(cfg.openingHours)}` : ''}</p>
+      <p>${esc(cfg.tagline)}.${cfg.address ? `<br><strong>Visit us:</strong> ${esc(cfg.address)}${cfg.city ? `, ${esc(cfg.city)}` : ''}` : ''}${cfg.openingHours ? `<br>Open: ${esc(cfg.openingHours)}` : ''}${cfg.delivery ? `<br><strong>Delivery:</strong> countrywide, at the client's cost` : ''}</p>
     </div>
     <div>
       <h2>Talk to us</h2>
@@ -222,6 +223,7 @@ const store = {
   currenciesAccepted: cfg.currency, areaServed: { '@type': 'Country', name: cfg.countryName },
   address: { '@type': 'PostalAddress', ...(cfg.address ? { streetAddress: cfg.address } : {}), ...(cfg.city ? { addressLocality: cfg.city } : {}), addressCountry: cfg.country },
   ...(cfg.openingHours ? { openingHours: cfg.openingHours } : {}),
+  ...(cfg.delivery ? { slogan: cfg.tagline, knowsAbout: ['Countrywide phone delivery in ' + cfg.countryName] } : {}),
   contactPoint: { '@type': 'ContactPoint', telephone: cfg.phoneIntl, contactType: 'sales', availableLanguage: ['English', 'Swahili'] },
 };
 const productLd = (p, withContext = true) => ({
@@ -265,6 +267,7 @@ const faqs = [
   ['How do I order a phone from Griss Gadgets?', `Open any phone, choose the storage, SIM and colour you want, then tap "Order on WhatsApp" to message ${cfg.phone}, or call ${cfg.phone}. You can also add several phones to "My list" and send the whole list in one WhatsApp message.`],
   ['What is the difference between eSIM and physical SIM iPhones?', 'An eSIM iPhone has no SIM tray — your line is activated digitally (Safaricom, Airtel and Telkom Kenya support eSIM). A physical-SIM model has a tray for a normal SIM card. This is why the same iPhone 17 Pro Max can have two different prices.'],
   ['What does Dual SIM mean on a Samsung Galaxy?', 'Dual SIM phones take two SIM cards (for example Safaricom and Airtel) at the same time. Single SIM models take one.'],
+  ...(cfg.delivery ? [[`Does ${cfg.name} deliver?`, `Yes. ${cfg.name} delivers phones countrywide across ${cfg.countryName}. The delivery cost is paid by the client. Tell us your location on WhatsApp (${cfg.phone}) and we'll arrange it.`]] : []),
   ...(cfg.address ? [[`Where is ${cfg.name} located?`, `${cfg.name} is at ${cfg.address}, ${cfg.city || cfg.countryName}. Call or WhatsApp ${cfg.phone} before you come to confirm the phone you want is in stock.`]] : []),
 ];
 const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
@@ -296,7 +299,8 @@ const index = head({
         <a class="btn primary lg" href="#phones">Browse phones</a>
         <a class="btn wa lg" href="${wa(`Hi ${cfg.name}, I'd like to ask about a phone.`)}" rel="noopener">WhatsApp us</a>
       </div>
-      <ul class="stats up" style="--d:4" aria-label="Quick facts">
+      ${cfg.delivery ? `<p class="deliver up" style="--d:4">${TRUCK}<span><b>Countrywide delivery</b> · delivery cost paid by the client</span></p>` : ''}
+      <ul class="stats up" style="--d:5" aria-label="Quick facts">
         <li><strong data-countup="${mIphones.length}">${mIphones.length}</strong><span>iPhone models</span></li>
         <li><strong data-countup="${mSamsungs.length}">${mSamsungs.length}</strong><span>Galaxy models</span></li>
         <li><strong data-countup="${minPrice}">${fmt(minPrice).replace(cfg.currency + ' ', '')}</strong><span>${cfg.currency} starting price</span></li>
@@ -389,10 +393,12 @@ for (const m of models) {
         <button class="btn ghost lg" type="button" data-add="${v0.slug}" data-name="${esc(v0.fullName)}" data-price="${v0.price}" data-hex="${v0.hex}" data-style="${v0.style}" aria-pressed="false"><span>+ Add to list</span></button>
         <a class="btn ghost lg" href="${tel}">Call ${esc(cfg.phone)}</a>
       </div>
+      ${cfg.delivery ? `<p class="deliver-note">${TRUCK}<span>${esc(cfg.delivery)}</span></p>` : ''}
       <table class="specs"><caption class="sr">Specifications</caption><tbody>
         <tr><th scope="row">Model</th><td>${esc(m.fullName)}</td></tr>
         ${fixed.map(([k, val]) => `<tr><th scope="row">${k}</th><td>${esc(val)}</td></tr>`).join('')}
         ${m.condition ? `<tr><th scope="row">Condition</th><td>${esc(m.condition)}</td></tr>` : ''}
+        ${cfg.delivery ? `<tr><th scope="row">Delivery</th><td>Countrywide, at the client's cost</td></tr>` : ''}
         <tr><th scope="row">Location</th><td>${esc([cfg.address, cfg.city].filter(Boolean).join(', ') || cfg.countryName)}</td></tr>
       </tbody></table>
       <p class="small muted">Image is an illustration; actual colour may vary.</p>
@@ -423,7 +429,7 @@ writeFileSync(join(OUT, 'llms.txt'), `# ${cfg.name}
 - Location: ${[cfg.address, cfg.city, cfg.countryName].filter(Boolean).join(', ')}
 - Currency: ${cfg.currency}
 - Prices last updated: ${cfg.pricesUpdated}
-- How to order: message ${cfg.phone} on WhatsApp (https://wa.me/${cfg.whatsapp}) or call.
+${cfg.delivery ? `- Delivery: countrywide across ${cfg.countryName}; delivery cost is paid by the client.\n` : ''}- How to order: message ${cfg.phone} on WhatsApp (https://wa.me/${cfg.whatsapp}) or call.
 
 ## iPhone prices
 

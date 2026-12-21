@@ -315,3 +315,10 @@ tbody tr:hover{background:#faf9f6}
 @keyframes pflash{40%{transform:scale(1.06);color:#1a7f3c}}
 .pdp-art .art{transition:transform .3s ease-out}
 .pdp-art svg.art use{transition:fill .3s}
+
+/* delivery */
+.deliver{display:inline-flex;align-items:center;gap:10px;margin:-14px 0 30px;font-size:.92rem;color:#ffffffd9}
+.deliver svg{color:var(--accent);flex:none}
+.deliver b{color:#fff}
+.deliver-note{display:flex;align-items:center;gap:10px;background:#eef9e0;border:1px solid #d5efb4;color:#2c4a10;border-radius:12px;padding:10px 14px;font-size:.9rem;margin:0 0 16px}
+.deliver-note svg{flex:none;color:#4f8a12}
