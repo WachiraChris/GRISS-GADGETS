@@ -4,6 +4,8 @@
   const G = window.GG || {};
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const money = (n) => `${G.cur || 'KES'} ${Number(n).toLocaleString('en-US')}`;
 
   /* ---------- enquiry list (persists in localStorage) ---------- */
@@ -131,6 +133,15 @@
         s === 'high' ? b.dataset.price - a.dataset.price :
         b.dataset.gen - a.dataset.gen || b.dataset.price - a.dataset.price);
       grid.append(...sorted);
+      if (!reduce) {
+        let i = 0;
+        for (const c of sorted) {
+          if (c.hidden) continue;
+          c.classList.remove('enter'); void c.offsetWidth;
+          c.style.setProperty('--i', Math.min(i++, 12));
+          c.classList.add('enter');
+        }
+      }
       $('[data-result]').textContent = shown;
       $('[data-empty]').hidden = shown > 0;
       $('[data-maxout]').textContent = money(max);
@@ -160,4 +171,69 @@
   }
 
   syncButtons();
+
+  /* ---------- motion ---------- */
+  const top = $('.top');
+  const onScroll = () => top && top.classList.toggle('scrolled', scrollY > 8);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  // Scroll reveal
+  const rev = $$('.reveal');
+  if ('IntersectionObserver' in window && !reduce) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    }), { rootMargin: '0px 0px -8% 0px' });
+    rev.forEach((el) => io.observe(el));
+  } else rev.forEach((el) => el.classList.add('in'));
+
+  if (reduce) return;
+
+  // Count-up hero stats
+  $$('[data-countup]').forEach((el) => {
+    const end = +el.dataset.countup, t0 = performance.now(), dur = 1400;
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / dur), v = Math.round(end * (1 - Math.pow(1 - k, 3)));
+      el.textContent = v.toLocaleString('en-US');
+      if (k < 1) requestAnimationFrame(step);
+    };
+    el.textContent = '0'; setTimeout(() => requestAnimationFrame((t) => { step(t); }), 500);
+  });
+
+  if (!fine) return;
+
+  // Hero parallax
+  const par = $('[data-parallax]'), hero = $('.hero');
+  if (par && hero) {
+    hero.addEventListener('pointermove', (e) => {
+      const r = hero.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+      par.style.setProperty('--ry', `${x * 14}deg`); par.style.setProperty('--rx', `${-y * 10}deg`);
+    });
+    hero.addEventListener('pointerleave', () => { par.style.setProperty('--ry', '0deg'); par.style.setProperty('--rx', '0deg'); });
+  }
+
+  // Card tilt + spotlight
+  let raf;
+  document.addEventListener('pointermove', (e) => {
+    const c = e.target.closest && e.target.closest('.card');
+    if (!c) return;
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => {
+      const r = c.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      c.style.setProperty('--mx', `${x * 100}%`); c.style.setProperty('--my', `${y * 100}%`);
+      c.style.setProperty('--ty', `${(x - 0.5) * 8}deg`); c.style.setProperty('--tx', `${(0.5 - y) * 8}deg`);
+    });
+  });
+
+  // Product page: phone follows the pointer a little
+  const big = $('.pdp-art .big'), box = $('.pdp-art');
+  if (big && box) {
+    box.addEventListener('pointermove', (e) => {
+      const r = box.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+      big.style.transform = `perspective(700px) rotateY(${x * 18}deg) rotateX(${-y * 12}deg) scale(1.03)`;
+    });
+    box.addEventListener('pointerleave', () => { big.style.transform = ''; });
+  }
 })();

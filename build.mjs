@@ -92,6 +92,7 @@ const head = ({ title, desc, path, root, ld = [], extra = '' }) => `<!doctype ht
 <html lang="en-KE">
 <head>
 <meta charset="utf-8">
+<script>document.documentElement.className+=" js"</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
@@ -241,25 +242,27 @@ const index = head({
     faqLd],
 }) + `
 <main id="main">
-<section class="hero">
+<section class="hero"><div class="blob b1" aria-hidden="true"></div><div class="blob b2" aria-hidden="true"></div><div class="grain" aria-hidden="true"></div>
   <div class="wrap hero-in">
     <div class="hero-copy">
-      <p class="eyebrow">${cfg.address ? `${esc(cfg.address)}, ${esc(cfg.city || '')} · ` : ''}Prices updated ${updated}</p>
-      <h1>Original iPhones &amp; Samsung Galaxy phones, <span>priced honestly.</span></h1>
-      <p class="lead">${products.length} phones to choose from — from the iPhone 11 to the brand-new iPhone ${iphones[0].gen} Pro Max, and Galaxy S20 to S${newestS.gen} Ultra. Pick one, tap order, and we'll sort you out on WhatsApp.</p>
-      <div class="hero-cta">
+      <p class="eyebrow up" style="--d:0"><span class="dot" aria-hidden="true"></span>${cfg.address ? `${esc(cfg.address)}, ${esc(cfg.city || '')} · ` : ''}Prices updated ${updated}</p>
+      <h1 class="up" style="--d:1">Original iPhones &amp; Samsung Galaxy phones, <span>priced honestly.</span></h1>
+      <p class="lead up" style="--d:2">${products.length} phones to choose from — from the iPhone 11 to the brand-new iPhone ${iphones[0].gen} Pro Max, and Galaxy S20 to S${newestS.gen} Ultra. Pick one, tap order, and we'll sort you out on WhatsApp.</p>
+      <div class="hero-cta up" style="--d:3">
         <a class="btn primary lg" href="#phones">Browse phones</a>
         <a class="btn wa lg" href="${wa(`Hi ${cfg.name}, I'd like to ask about a phone.`)}" rel="noopener">WhatsApp us</a>
       </div>
-      <ul class="stats" aria-label="Quick facts">
-        <li><strong>${iphones.length}</strong><span>iPhone deals</span></li>
-        <li><strong>${samsungs.length}</strong><span>Galaxy deals</span></li>
-        <li><strong>${fmt(minPrice).replace(cfg.currency + ' ', '')}</strong><span>${cfg.currency} starting price</span></li>
+      <ul class="stats up" style="--d:4" aria-label="Quick facts">
+        <li><strong data-countup="${iphones.length}">${iphones.length}</strong><span>iPhone deals</span></li>
+        <li><strong data-countup="${samsungs.length}">${samsungs.length}</strong><span>Galaxy deals</span></li>
+        <li><strong data-countup="${minPrice}">${fmt(minPrice).replace(cfg.currency + ' ', '')}</strong><span>${cfg.currency} starting price</span></li>
       </ul>
     </div>
-    <div class="hero-art" aria-hidden="true">${hero.map((p, i) => `<div class="float f${i}">${art(p, '', 'art')}</div>`).join('')}</div>
+    <div class="hero-art" aria-hidden="true" data-parallax>${hero.map((p, i) => `<div class="float f${i}">${art(p, '', 'art')}</div>`).join('')}</div>
   </div>
 </section>
+
+<div class="ticker" aria-label="Featured deals"><div class="ticker-track">${[0, 1].map((n) => `<ul${n ? ' aria-hidden="true"' : ''}>${[...new Map(products.map((p) => [p.family, p])).values()].sort((a, b) => b.gen - a.gen).slice(0, 14).map((p) => `<li><a href="phones/${p.slug}/"${n ? ' tabindex="-1"' : ''}>${esc(p.family)} <b>${fmt(cheapest(products.filter((q) => q.family === p.family)).price)}</b></a></li>`).join('')}</ul>`).join('')}</div></div>
 
 <section class="shop wrap" id="phones" aria-labelledby="phones-h">
   <div class="shop-head">
@@ -288,12 +291,12 @@ ${products.map((p) => card(p, '')).join('\n')}
   </div>
 </section>
 
-<section class="wrap section" id="faq" aria-labelledby="faq-h">
+<section class="wrap section reveal" id="faq" aria-labelledby="faq-h">
   <h2 id="faq-h">Questions people ask</h2>
   <div class="faq">${faqs.map(([q, a], i) => `<details${i === 0 ? ' open' : ''}><summary><h3>${esc(q)}</h3></summary><p>${esc(a)}</p></details>`).join('')}</div>
 </section>
 
-<section class="wrap cta-band">
+<section class="wrap cta-band reveal">
   <div><h2>Can't find the phone you want?</h2><p>Tell us the model, storage and budget — we'll check what we can get.</p></div>
   <a class="btn wa lg" href="${wa(`Hi ${cfg.name}, I'm looking for a phone: `)}" rel="noopener">Ask on WhatsApp</a>
 </section>
