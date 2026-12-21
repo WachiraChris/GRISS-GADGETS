@@ -58,7 +58,7 @@ const minPrice = cheapest(products).price;
 const maxPrice = priciest(products).price;
 const storages = [...new Set(products.map((p) => p.storage).filter(Boolean))].sort((a, b) => a - b);
 const seriesList = [...new Set(products.map((p) => p.series))];
-const updated = new Date(cfg.pricesUpdated + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const updated = new Date(cfg.pricesUpdated + 'T00:00:00Z').toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 /* ---------- SVG device illustrations (one sprite, reused via <use>) ---------- */
 const lens = (x, y, r = 9) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#121316" stroke="#3a3d44" stroke-width="2.4"/><circle cx="${x}" cy="${y}" r="${r * 0.42}" fill="#26324d"/><circle cx="${x - r * 0.25}" cy="${y - r * 0.25}" r="${r * 0.14}" fill="#9fb3d9" opacity=".8"/>`;
