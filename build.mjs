@@ -221,7 +221,6 @@ const faqs = [
   ['What is the difference between eSIM and physical SIM iPhones?', 'An eSIM iPhone has no SIM tray — your line is activated digitally (Safaricom, Airtel and Telkom Kenya support eSIM). A physical-SIM model has a tray for a normal SIM card. This is why the same iPhone 17 Pro Max can have two different prices.'],
   ['What does Dual SIM mean on a Samsung Galaxy?', 'Dual SIM phones take two SIM cards (for example Safaricom and Airtel) at the same time. Single SIM models take one.'],
   ...(cfg.address ? [[`Where is ${cfg.name} located?`, `${cfg.name} is at ${cfg.address}, ${cfg.city || cfg.countryName}. Call or WhatsApp ${cfg.phone} before you come to confirm the phone you want is in stock.`]] : []),
-  ['Are these prices current?', `Prices were last updated on ${updated}. Phone prices and stock change often, so confirm the price and availability on WhatsApp before you pay.`],
 ];
 const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
 
