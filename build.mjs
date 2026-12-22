@@ -302,7 +302,7 @@ const index = head({
   <div class="wrap hero-in">
     <div class="hero-copy">
       <p class="eyebrow up" style="--d:0"><span class="dot" aria-hidden="true"></span>${cfg.address ? `${esc(cfg.address)}, ${esc(cfg.city || '')} · ` : ''}Prices updated ${updated}</p>
-      <h1 class="up" style="--d:1">Original iPhones &amp; Samsung Galaxy phones, <span>priced honestly.</span></h1>
+      <h1 class="up" style="--d:1">Original iPhones &amp; Samsung Galaxy phones, <span>at affordable prices.</span></h1>
       <p class="lead up" style="--d:2">${models.length} models to choose from — from the iPhone 11 to the brand-new iPhone ${iphones[0].gen} Pro Max, and Galaxy S20 to S${newestS.gen} Ultra. Pick a model, choose your storage and colour, and we'll sort you out on WhatsApp.</p>
       <div class="hero-cta up" style="--d:3">
         <a class="btn primary lg" href="#phones">Browse phones</a>
