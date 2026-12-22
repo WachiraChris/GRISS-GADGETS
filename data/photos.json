@@ -278,5 +278,25 @@
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
   "source": "https://commons.wikimedia.org/wiki/File:Scan_of_back_of_iPhone_11_Pro_Max_Space_Grey.jpg",
   "modified": true
+ },
+ "iphone-13": {
+  "file": "images/phones/iphone-13.webp",
+  "w": 600,
+  "h": 750,
+  "credit": "Kskhh",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:IPhone_13.jpg",
+  "modified": true
+ },
+ "iphone-11": {
+  "file": "images/phones/iphone-11.webp",
+  "w": 600,
+  "h": 750,
+  "credit": "Rberchie",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:IPhone_11.jpeg",
+  "modified": true
  }
 }
