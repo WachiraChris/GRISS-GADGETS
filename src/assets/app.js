@@ -239,7 +239,10 @@
         : `Hi ${G.name}, is the ${cur.name} (${money(cur.price)}) available?`;
       waBtn.href = `https://wa.me/${G.wa}?text=${encodeURIComponent(ask)}`;
       Object.assign(addBtn.dataset, { add: cur.id, name: cur.name, price: cur.price, hex: cur.hex, style: cur.style });
-      if (artEl && artEl.tagName.toLowerCase() === 'svg') artEl.style.setProperty('--c', cur.hex);
+      if (artEl && artEl.tagName.toLowerCase() === 'svg' && artEl.style.getPropertyValue('--c') !== cur.hex) {
+        artEl.style.setProperty('--c', cur.hex);
+        if (initial !== 'variant') { artEl.classList.remove('swap'); void artEl.getBoundingClientRect(); artEl.classList.add('swap'); }
+      }
       $$('.opt').forEach((b) => {
         const k = b.dataset.opt, val = b.dataset.val;
         b.setAttribute('aria-pressed', cur[k] === val);
@@ -328,3 +331,14 @@
     box.addEventListener('pointerleave', () => { big.style.transform = ''; });
   }
 })();
+
+/* ---------- colour dots on cards: tap a colour to see the phone in it ---------- */
+document.addEventListener('click', (e) => {
+  const d = e.target.closest('.card .dot');
+  if (!d) return;
+  e.preventDefault();
+  const card = d.closest('.card'), art = card.querySelector('.card-art svg');
+  if (art) { art.style.setProperty('--c', d.dataset.hex); art.classList.remove('swap'); void art.getBoundingClientRect(); art.classList.add('swap'); }
+  card.querySelectorAll('.dot').forEach((x) => x.setAttribute('aria-pressed', x === d));
+  card.querySelectorAll('a[href*="phones/"]').forEach((a) => { const u = new URL(a.href); u.searchParams.set('v', d.dataset.v); a.href = u.pathname + u.search; });
+});

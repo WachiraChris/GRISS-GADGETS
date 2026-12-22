@@ -9,6 +9,8 @@ const SITE = (process.env.SITE_URL || cfg.siteUrl).replace(/\/$/, '');
 const OUT = 'dist';
 // Real photos per model (see README): { "<model-slug>": { file, w, h, credit, license, licenseUrl, source } }
 const photos = existsSync('data/photos.json') ? JSON.parse(readFileSync('data/photos.json', 'utf8')) : {};
+// The shop's own photos (made by tools/own_photos.py from photos/) replace the placeholders.
+if (existsSync('data/own-photos.json')) Object.assign(photos, JSON.parse(readFileSync('data/own-photos.json', 'utf8')));
 
 /* ---------- helpers ---------- */
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -187,7 +189,7 @@ const footer = (root) => `
     </div>
     <div>
       <h2>Prices</h2>
-      <p>Prices in Kenya Shillings, last updated ${updated}. Stock moves fast — confirm availability on WhatsApp. ${Object.keys(photos).length ? `Photos show each model; colours vary. <a href="${root}credits/">Photo credits</a>` : 'Phone images are illustrations; colours vary.'}</p>
+      <p>Prices in Kenya Shillings, last updated ${updated}. Stock moves fast — confirm availability on WhatsApp. ${Object.keys(photos).length ? `Photos show each model; colours vary.${Object.values(photos).some((p) => !p.own) ? ` <a href="${root}credits/">Photo credits</a>` : ''}` : 'Phone images are illustrations; colours vary.'}</p>
     </div>
   </div>
   <div class="wrap copy">© ${new Date(cfg.pricesUpdated).getFullYear()} ${esc(cfg.name)}. iPhone is a trademark of Apple Inc. Galaxy is a trademark of Samsung Electronics. ${esc(cfg.name)} is an independent reseller.</div>
@@ -217,7 +219,7 @@ const card = (m, root) => `<article class="card" data-id="${m.slug}" data-brand=
   <div class="card-body">
     <div class="badges">${m.condition ? '<span class="badge b-ok">Refurbished</span>' : ''}${m.variants.length > 1 ? `<span class="badge">${m.variants.length} options</span>` : ''}</div>
     <h3><a href="${root}phones/${m.slug}/">${esc(m.family)}</a></h3>
-    <p class="spec">${m.storages.length ? m.storages.map((x) => `${x}GB`).join(' · ') : 'Storage: ask'}${m.colors.length ? `<span class="dots">${m.variants.filter((v, i, a) => v.color && a.findIndex((w) => w.color === v.color) === i).map((v) => `<i style="background:${v.hex}" title="${esc(v.color)}"></i>`).join('')}</span>` : ''}</p>
+    <p class="spec">${m.storages.length ? m.storages.map((x) => `${x}GB`).join(' · ') : 'Storage: ask'}${m.colors.length ? `<span class="dots">${m.variants.filter((v, i, a) => v.color && a.findIndex((w) => w.color === v.color) === i).map((v) => `<button type="button" class="dot" style="background:${v.hex}" data-hex="${v.hex}" data-v="${v.slug}" title="${esc(v.color)}" aria-label="Show ${esc(v.color)}"></button>`).join('')}</span>` : ''}</p>
     <p class="price"><small data-from${m.variants.length > 1 ? '' : ' hidden'}>From</small> <span data-p>${fmt(m.min)}</span></p>
     <div class="card-act">
       <a class="btn sm" href="${root}phones/${m.slug}/">${m.variants.length > 1 ? 'Choose options' : 'View phone'}</a>
@@ -392,7 +394,7 @@ for (const m of models) {
 <main id="main" class="wrap pdp" data-model="${m.slug}">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="${root}">Home</a> / <a href="${root}?series=${encodeURIComponent(m.series)}#phones">${esc(m.series)}</a> / <span aria-current="page">${esc(m.family)}</span></nav>
   <div class="pdp-in">
-    <figure class="pdp-art">${art(m.image ? m : v0.image ? v0 : { ...m, hex: v0.hex }, root, 'art big', true)}${m.photo ? `<figcaption class="credit">Photo: ${esc(m.photo.credit)} · <a href="${esc(m.photo.licenseUrl || m.photo.source)}" rel="noopener">${esc(m.photo.license)}</a> · <a href="${esc(m.photo.source)}" rel="noopener">Wikimedia Commons</a></figcaption>` : ''}</figure>
+    <figure class="pdp-art">${art(m.image ? m : v0.image ? v0 : { ...m, hex: v0.hex }, root, 'art big', true)}${m.photo && !m.photo.own ? `<figcaption class="credit">Photo: ${esc(m.photo.credit)} · <a href="${esc(m.photo.licenseUrl || m.photo.source)}" rel="noopener">${esc(m.photo.license)}</a> · <a href="${esc(m.photo.source)}" rel="noopener">Wikimedia Commons</a></figcaption>` : ''}</figure>
     <div class="pdp-info">
       ${m.condition ? '<div class="badges"><span class="badge b-ok">Original Samsung Refurbished</span></div>' : ''}
       <h1>${esc(m.fullName)}</h1>
@@ -433,7 +435,7 @@ writeFileSync(join(OUT, '404.html'), head({ title: `Page not found | ${cfg.name}
   .replace('<link rel="canonical"', '<meta name="robots" content="noindex"><link rel="canonical"') +
   `<main id="main" class="wrap section"><h1>That page isn't here</h1><p>The phone may have sold out. <a href="${SITE}/">See all phones</a>.</p></main>` + footer(`${SITE}/`));
 
-const credited = models.filter((m) => m.photo);
+const credited = models.filter((m) => m.photo && !m.photo.own);
 if (credited.length) {
   mkdirSync(join(OUT, 'credits'), { recursive: true });
   writeFileSync(join(OUT, 'credits', 'index.html'), head({ title: `Photo credits | ${cfg.name}`, desc: `Credits for the phone photos used on the ${cfg.name} website.`, path: '/credits/', root: '../' }) +

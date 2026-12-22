@@ -23,14 +23,16 @@ Lines with the same `brand` + `model` are grouped automatically into **one card 
 
 Commit the change on GitHub (you can edit the file right in the browser). The site rebuilds and goes live within about a minute.
 
-## Real phone photos
+## Phone pictures and colours
 
-Each phone shows a lightweight drawing until it has a photo. To use a photo of your own stock:
+Each phone is shown as a drawing in its own colour. When a model comes in several
+colours (add `"color":"Blue"` etc. to its rows in `products.json`), choosing a colour
+on the phone page, or tapping a colour dot on its card, repaints the phone in that colour.
+Colour shades live in `COLORS` at the top of `build.mjs`.
 
-1. Put the photo in `images/` (WebP or JPG, about 480 px tall, portrait).
-2. Add `"image":"images/your-file.webp"` to that phone in `products.json`.
-
-Photos also let Google show the phone as a product with a picture in search results. Use your own photos, not ones copied from Apple, Samsung or other shops.
+To use real photos of your own stock instead, upload them to the `photos/` folder,
+named after the phone (see `photos/README.md`). They are resized automatically and
+replace the drawing for that model.
 
 ## Built for search and AI answer engines
 
