@@ -7,6 +7,8 @@ const cfg = JSON.parse(readFileSync('site.config.json', 'utf8'));
 const raw = JSON.parse(readFileSync('data/products.json', 'utf8'));
 const SITE = (process.env.SITE_URL || cfg.siteUrl).replace(/\/$/, '');
 const OUT = 'dist';
+// Real photos per model (see README): { "<model-slug>": { file, w, h, credit, license, licenseUrl, source } }
+const photos = existsSync('data/photos.json') ? JSON.parse(readFileSync('data/photos.json', 'utf8')) : {};
 
 /* ---------- helpers ---------- */
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -81,7 +83,8 @@ for (const m of models) {
   m.storages = [...new Set(m.variants.map((v) => v.storage).filter(Boolean))].sort((a, b) => a - b);
   m.sims = [...new Set(m.variants.map((v) => v.sim).filter(Boolean))];
   m.colors = [...new Set(m.variants.map((v) => v.color).filter(Boolean))];
-  m.image = m.variants.find((v) => v.image)?.image;
+  m.photo = photos[m.slug];
+  m.image = m.photo?.file || m.variants.find((v) => v.image)?.image;
   m.hex = m.variants[0].hex;
 }
 models.sort((a, b) => b.year - a.year || b.max - a.max);
@@ -114,8 +117,8 @@ const SPRITE = `<svg width="0" height="0" style="position:absolute" aria-hidden=
 <symbol id="sg-island" viewBox="0 0 120 240">${body(15)}${plate(15, 12, 40, 80, 12)}${lens(35, 29, 9)}${lens(35, 52, 9)}${lens(35, 75, 9)}${flash(50, 18, 2.6)}</symbol>
 </defs></svg>`;
 
-const art = (p, root, cls = 'art') => p.image
-  ? `<img class="${cls}" src="${root}${esc(p.image)}" alt="${esc(p.fullName)}" width="240" height="480" loading="lazy" decoding="async">`
+const art = (p, root, cls = 'art', eager = false) => p.image
+  ? `<img class="${cls} photo" src="${root}${esc(p.image)}" alt="${esc(p.fullName)}" width="${p.photo?.w || 240}" height="${p.photo?.h || 480}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`
   : `<svg class="${cls}" viewBox="0 0 120 240" role="img" aria-label="Illustration of ${esc(p.fullName)}" style="--c:${p.hex}"><use href="#${p.style}"/></svg>`;
 
 const badges = (p) => [
@@ -162,7 +165,7 @@ ${SPRITE}
     </nav>
     <div class="top-act">
       <a class="btn ghost hide-sm" href="${tel}">☎ ${esc(cfg.phone)}</a>
-      <button class="btn list-btn" type="button" data-open-list aria-label="Open my enquiry list">
+      <button class="btn list-btn" type="button" data-open-list aria-label="Open my order list">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M7 4h10l1 3h3v2h-1.2l-1.6 10.4A2 2 0 0 1 16.2 21H7.8a2 2 0 0 1-2-1.6L4.2 9H3V7h3l1-3Zm.7 3h8.6l-.4-1H8.1l-.4 1ZM6.2 9l1.6 10h8.4l1.6-10H6.2Z"/></svg>
         <span class="hide-sm">My list</span><span class="count" data-count>0</span>
       </button>
@@ -184,7 +187,7 @@ const footer = (root) => `
     </div>
     <div>
       <h2>Prices</h2>
-      <p>Prices in Kenya Shillings, last updated ${updated}. Stock moves fast — confirm availability on WhatsApp. Phone images are illustrations; colours vary.</p>
+      <p>Prices in Kenya Shillings, last updated ${updated}. Stock moves fast — confirm availability on WhatsApp. ${Object.keys(photos).length ? `Photos show each model; colours vary. <a href="${root}credits/">Photo credits</a>` : 'Phone images are illustrations; colours vary.'}</p>
     </div>
   </div>
   <div class="wrap copy">© ${new Date(cfg.pricesUpdated).getFullYear()} ${esc(cfg.name)}. iPhone is a trademark of Apple Inc. Galaxy is a trademark of Samsung Electronics. ${esc(cfg.name)} is an independent reseller.</div>
@@ -194,11 +197,11 @@ const footer = (root) => `
 </a>
 <dialog class="drawer" id="list" aria-labelledby="list-title">
   <form method="dialog" class="drawer-in">
-    <div class="drawer-head"><h2 id="list-title">My enquiry list</h2><button class="x" value="close" aria-label="Close">✕</button></div>
-    <p class="muted small">Pick the phones you're interested in, then send the whole list to us on WhatsApp in one message.</p>
+    <div class="drawer-head"><h2 id="list-title">My order list</h2><button class="x" value="close" aria-label="Close">✕</button></div>
+    <p class="muted small">Add phones, set how many of each you want, then send the whole order to us on WhatsApp in one message.</p>
     <ul class="list-items" data-items></ul>
     <div class="drawer-foot">
-      <div class="total"><span>Total</span><strong data-total>${cfg.currency} 0</strong></div>
+      <div class="total"><span>Total · <span data-totalqty>0 phones</span></span><strong data-total>${cfg.currency} 0</strong></div>
       <a class="btn wa block" data-send href="#" rel="noopener">Send list on WhatsApp</a>
       <button class="btn ghost block" type="button" data-clear>Clear list</button>
     </div>
@@ -287,7 +290,10 @@ mkdirSync(OUT, { recursive: true });
 cpSync('src/assets', join(OUT, 'assets'), { recursive: true });
 if (existsSync('images')) cpSync('images', join(OUT, 'images'), { recursive: true });
 
-const hero = [products.find((p) => p.style === 'ip-pro17' && p.hex === COLORS.burgundy), products.find((p) => p.style === 'sg-ultra'), products.find((p) => p.style === 'ip-pro')].filter(Boolean);
+const heroPhotos = ['iphone-18-pro-max', 'galaxy-s26-ultra', 'iphone-17-pro-max', 'galaxy-s25-ultra', 'iphone-16-pro-max', 'galaxy-s24-ultra', 'iphone-16-pro']
+  .map((k) => models.find((m) => m.slug === k && m.image)).filter(Boolean);
+const hero = heroPhotos.length >= 3 ? [heroPhotos[0], heroPhotos[1], heroPhotos[2]]
+  : [products.find((p) => p.style === 'ip-pro17' && p.hex === COLORS.burgundy), products.find((p) => p.style === 'sg-ultra'), products.find((p) => p.style === 'ip-pro')].filter(Boolean);
 
 const index = head({
   title: `${cfg.name} — iPhone & Samsung Galaxy prices in ${cfg.countryName} (${new Date(cfg.pricesUpdated).getFullYear()})`,
@@ -315,7 +321,7 @@ const index = head({
         <li><strong data-countup="${minPrice}">${fmt(minPrice).replace(cfg.currency + ' ', '')}</strong><span>${cfg.currency} starting price</span></li>
       </ul>
     </div>
-    <div class="hero-art" aria-hidden="true" data-parallax>${hero.map((p, i) => `<div class="float f${i}">${art(p, '', 'art')}</div>`).join('')}</div>
+    <div class="hero-art" aria-hidden="true" data-parallax>${hero.map((p, i) => `<div class="float f${i}${p.image ? ' has-photo' : ''}">${art(p, '', 'art', i === 0)}</div>`).join('')}</div>
   </div>
 </section>
 
@@ -386,11 +392,12 @@ for (const m of models) {
 <main id="main" class="wrap pdp" data-model="${m.slug}">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="${root}">Home</a> / <a href="${root}?series=${encodeURIComponent(m.series)}#phones">${esc(m.series)}</a> / <span aria-current="page">${esc(m.family)}</span></nav>
   <div class="pdp-in">
-    <div class="pdp-art">${art(v0.image ? v0 : { ...m, hex: v0.hex }, root, 'art big')}</div>
+    <figure class="pdp-art">${art(m.image ? m : v0.image ? v0 : { ...m, hex: v0.hex }, root, 'art big', true)}${m.photo ? `<figcaption class="credit">Photo: ${esc(m.photo.credit)} · <a href="${esc(m.photo.licenseUrl || m.photo.source)}" rel="noopener">${esc(m.photo.license)}</a> · <a href="${esc(m.photo.source)}" rel="noopener">Wikimedia Commons</a></figcaption>` : ''}</figure>
     <div class="pdp-info">
       ${m.condition ? '<div class="badges"><span class="badge b-ok">Original Samsung Refurbished</span></div>' : ''}
       <h1>${esc(m.fullName)}</h1>
       <p class="pdp-price" data-vprice aria-live="polite">${fmt(v0.price)}</p>
+      <p class="qtotal" data-qtotal hidden></p>
       <p class="lead">${m.variants.length > 1 ? `The ${esc(m.fullName)} costs ${range} at ${esc(cfg.name)}, depending on the option you choose.` : `The ${esc(m.fullName)} costs ${fmt(m.min)} at ${esc(cfg.name)}.`}</p>
       <form class="picker" onsubmit="return false">
         ${optGroup(m, 'storage', 'Storage', (x) => `${x}GB`)}
@@ -398,8 +405,9 @@ for (const m of models) {
         ${optGroup(m, 'color', 'Colour', (x) => x)}
       </form>
       <div class="pdp-act">
+        <div class="qty" role="group" aria-label="Quantity"><button type="button" data-q="-1" aria-label="Fewer">−</button><output data-qv aria-live="polite">1</output><button type="button" data-q="1" aria-label="More">+</button></div>
         <a class="btn wa lg" data-vwa href="${wa(enquiry(v0))}" rel="noopener">Order on WhatsApp</a>
-        <button class="btn ghost lg" type="button" data-add="${v0.slug}" data-name="${esc(v0.fullName)}" data-price="${v0.price}" data-hex="${v0.hex}" data-style="${v0.style}" aria-pressed="false"><span>+ Add to list</span></button>
+        <button class="btn ghost lg" type="button" data-add="${v0.slug}" data-name="${esc(v0.fullName)}" data-price="${v0.price}" data-hex="${v0.hex}" data-style="${v0.style}" data-img="${esc(m.image || '')}" aria-pressed="false"><span>+ Add to list</span></button>
         <a class="btn ghost lg" href="${tel}">Call ${esc(cfg.phone)}</a>
       </div>
       ${cfg.delivery ? `<p class="deliver-note">${TRUCK}<span>${esc(cfg.delivery)}</span></p>` : ''}
@@ -410,7 +418,7 @@ for (const m of models) {
         ${cfg.delivery ? `<tr><th scope="row">Delivery</th><td>Countrywide, at the client's cost</td></tr>` : ''}
         <tr><th scope="row">Location</th><td>${esc([cfg.address, cfg.city].filter(Boolean).join(', ') || cfg.countryName)}</td></tr>
       </tbody></table>
-      <p class="small muted">Image is an illustration; actual colour may vary.</p>
+      <p class="small muted">${m.photo ? 'Photo shows the model; the colour you choose may differ.' : 'Image is an illustration; actual colour may vary.'}</p>
     </div>
   </div>
   <script type="application/json" id="variants">${json(data)}</script>
@@ -424,6 +432,14 @@ for (const m of models) {
 writeFileSync(join(OUT, '404.html'), head({ title: `Page not found | ${cfg.name}`, desc: cfg.description, path: '/404.html', root: `${SITE}/` })
   .replace('<link rel="canonical"', '<meta name="robots" content="noindex"><link rel="canonical"') +
   `<main id="main" class="wrap section"><h1>That page isn't here</h1><p>The phone may have sold out. <a href="${SITE}/">See all phones</a>.</p></main>` + footer(`${SITE}/`));
+
+const credited = models.filter((m) => m.photo);
+if (credited.length) {
+  mkdirSync(join(OUT, 'credits'), { recursive: true });
+  writeFileSync(join(OUT, 'credits', 'index.html'), head({ title: `Photo credits | ${cfg.name}`, desc: `Credits for the phone photos used on the ${cfg.name} website.`, path: '/credits/', root: '../' }) +
+    `<main id="main" class="wrap section"><h1>Photo credits</h1><p class="muted">Phone photos come from Wikimedia Commons and are used under the licences below. Thank you to the photographers.</p>
+    <ul class="credits">${credited.map((m) => `<li><a href="../phones/${m.slug}/">${esc(m.family)}</a> — photo by ${esc(m.photo.credit)}, <a href="${esc(m.photo.licenseUrl || m.photo.source)}" rel="noopener">${esc(m.photo.license)}</a>, <a href="${esc(m.photo.source)}" rel="noopener">source</a>${m.photo.modified ? ' (cropped and resized)' : ''}</li>`).join('')}</ul></main>` + footer('../'));
+}
 
 const urls = ['/', ...models.map((m) => `/phones/${m.slug}/`)];
 writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITE}${u}</loc><lastmod>${cfg.pricesUpdated}</lastmod></url>`).join('\n')}\n</urlset>\n`);

@@ -12,14 +12,23 @@
   const KEY = 'gg-list-v1';
   let list = [];
   try { list = JSON.parse(localStorage.getItem(KEY)) || []; } catch { list = []; }
+  const MAXQ = 20;
+  const clampQ = (n) => Math.max(1, Math.min(MAXQ, n | 0 || 1));
+  list.forEach((i) => (i.qty = clampQ(i.qty)));
+  const totalQty = () => list.reduce((t, i) => t + i.qty, 0);
+  const lineMsg = (i) => i.qty > 1 ? `${i.qty} × ${i.name} — ${money(i.price)} each = ${money(i.price * i.qty)}` : `${i.name} — ${money(i.price)}`;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch {} };
 
   // Product info comes from whichever element on the page describes it.
   const info = (id) => {
     const el = $(`[data-add="${CSS.escape(id)}"][data-name]`);
-    return el ? { id, name: el.dataset.name, price: +el.dataset.price, hex: el.dataset.hex, style: el.dataset.style } : null;
+    return el ? { id, name: el.dataset.name, price: +el.dataset.price, hex: el.dataset.hex, style: el.dataset.style, img: el.dataset.img || '', qty: 1 } : null;
   };
   const mini = (item) => {
+    if (item.img) {
+      const im = new Image(); im.src = (G.root || '') + item.img; im.alt = ''; im.className = 'art photo'; im.loading = 'lazy';
+      return im;
+    }
     const NS = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('viewBox', '0 0 120 240'); svg.setAttribute('class', 'art'); svg.setAttribute('aria-hidden', 'true');
@@ -35,7 +44,7 @@
       const label = b.closest('.pdp-act') ? (on ? '✓ In your list' : '+ Add to list') : (on ? '✓ Listed' : '+ List');
       b.firstElementChild.textContent = label;
     });
-    $$('[data-count]').forEach((c) => (c.textContent = list.length));
+    $$('[data-count]').forEach((c) => (c.textContent = totalQty()));
   };
 
   const renderList = () => {
@@ -45,7 +54,7 @@
     if (!list.length) {
       const li = document.createElement('li');
       li.className = 'none';
-      li.textContent = 'Your list is empty. Tap “+ List” on any phone.';
+      li.textContent = 'Your list is empty. Open any phone and tap “+ Add to list”.';
       ul.append(li);
     }
     for (const item of list) {
@@ -53,19 +62,26 @@
       li.append(mini(item));
       const d = document.createElement('div');
       const s = document.createElement('strong'); s.textContent = item.name;
-      const p = document.createElement('span'); p.textContent = money(item.price);
-      d.append(s, p);
+      const p = document.createElement('span');
+      p.textContent = item.qty > 1 ? `${money(item.price)} each · ${money(item.price * item.qty)}` : money(item.price);
+      const q = document.createElement('div'); q.className = 'qty sm';
+      q.innerHTML = '<button type="button" data-lq="-1" aria-label="Fewer">−</button><output></output><button type="button" data-lq="1" aria-label="More">+</button>';
+      q.dataset.id = item.id; q.querySelector('output').textContent = item.qty;
+      q.querySelector('[data-lq="-1"]').disabled = item.qty <= 1;
+      q.querySelector('[data-lq="1"]').disabled = item.qty >= MAXQ;
+      d.append(s, p, q);
       const rm = document.createElement('button');
-      rm.type = 'button'; rm.textContent = 'Remove'; rm.dataset.remove = item.id;
+      rm.type = 'button'; rm.textContent = 'Remove'; rm.dataset.remove = item.id; rm.className = 'rm';
       li.append(d, rm);
       ul.append(li);
     }
-    const total = list.reduce((t, i) => t + i.price, 0);
+    const total = list.reduce((t, i) => t + i.price * i.qty, 0);
     $('[data-total]').textContent = money(total);
+    const tq = $('[data-totalqty]'); if (tq) tq.textContent = `${totalQty()} phone${totalQty() === 1 ? '' : 's'}`;
     const send = $('[data-send]');
-    const msg = `Hi ${G.name}, I'm interested in these phones:\n` +
-      list.map((i, n) => `${n + 1}. ${i.name} — ${money(i.price)}`).join('\n') +
-      `\n\nAre they available?`;
+    const msg = `Hi ${G.name}, I'd like to order these phones:\n` +
+      list.map((i, n) => `${n + 1}. ${lineMsg(i)}`).join('\n') +
+      `\n\nTotal: ${totalQty()} phone${totalQty() === 1 ? '' : 's'} — ${money(total)}\nAre they available?`;
     send.href = `https://wa.me/${G.wa}?text=${encodeURIComponent(msg)}`;
     send.setAttribute('aria-disabled', list.length ? 'false' : 'true');
   };
@@ -73,7 +89,7 @@
   const toggle = (id) => {
     const i = list.findIndex((x) => x.id === id);
     if (i > -1) list.splice(i, 1);
-    else { const p = info(id); if (p) list.push(p); }
+    else { const p = info(id); if (p) { p.qty = clampQ(+($('[data-qv]')?.textContent) || 1); list.push(p); } }
     save(); syncButtons(); renderList();
     const btn = $('.list-btn');
     if (btn) { btn.classList.remove('bump'); void btn.offsetWidth; btn.classList.add('bump'); }
@@ -82,6 +98,12 @@
   document.addEventListener('click', (e) => {
     const add = e.target.closest('[data-add]');
     if (add) return toggle(add.dataset.add);
+    const lq = e.target.closest('[data-lq]');
+    if (lq) {
+      const it = list.find((x) => x.id === lq.parentElement.dataset.id);
+      if (it) { it.qty = clampQ(it.qty + +lq.dataset.lq); save(); syncButtons(); renderList(); document.dispatchEvent(new Event('gg:list')); }
+      return;
+    }
     const rm = e.target.closest('[data-remove]');
     if (rm) { list = list.filter((x) => x.id !== rm.dataset.remove); save(); syncButtons(); renderList(); return; }
     if (e.target.closest('[data-open-list]')) { renderList(); $('#list')?.showModal(); return; }
@@ -192,10 +214,30 @@
     const keys = ['storage', 'sim', 'color'];
     let cur = vs.find((v) => v.id === new URLSearchParams(location.search).get('v')) || vs[0];
     const addBtn = $('.pdp-act [data-add]'), waBtn = $('[data-vwa]'), priceEl = $('[data-vprice]'), artEl = $('.pdp-art .art');
+    const qOut = $('[data-qv]');
+    let qty = 1;
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-q]');
+      if (!b) return;
+      qty = clampQ(qty + +b.dataset.q);
+      const it = list.find((x) => x.id === cur.id);
+      if (it) { it.qty = qty; save(); syncButtons(); renderList(); }
+      render(true);
+    });
+    document.addEventListener('gg:list', () => { const it = list.find((x) => x.id === cur.id); if (it) { qty = it.qty; render(true); } });
     const render = (initial) => {
       priceEl.textContent = money(cur.price);
       if (!initial && !reduce) { priceEl.classList.remove('flash'); void priceEl.offsetWidth; priceEl.classList.add('flash'); }
-      waBtn.href = `https://wa.me/${G.wa}?text=${encodeURIComponent(`Hi ${G.name}, is the ${cur.name} (${money(cur.price)}) available?`)}`;
+      const inList = list.find((x) => x.id === cur.id);
+      if (initial === 'variant' && inList) qty = inList.qty;
+      qOut.textContent = qty;
+      $('[data-q="-1"]').disabled = qty <= 1; $('[data-q="1"]').disabled = qty >= MAXQ;
+      const tl = $('[data-qtotal]');
+      tl.hidden = qty < 2; tl.textContent = `${qty} × ${money(cur.price)} = ${money(cur.price * qty)}`;
+      const ask = qty > 1
+        ? `Hi ${G.name}, I'd like to order ${qty} × ${cur.name} (${money(cur.price)} each, ${money(cur.price * qty)} total). Are they available?`
+        : `Hi ${G.name}, is the ${cur.name} (${money(cur.price)}) available?`;
+      waBtn.href = `https://wa.me/${G.wa}?text=${encodeURIComponent(ask)}`;
       Object.assign(addBtn.dataset, { add: cur.id, name: cur.name, price: cur.price, hex: cur.hex, style: cur.style });
       if (artEl && artEl.tagName.toLowerCase() === 'svg') artEl.style.setProperty('--c', cur.hex);
       $$('.opt').forEach((b) => {
@@ -216,8 +258,9 @@
       const score = (v) => keys.reduce((n, o) => n + (o !== k && v[o] === cur[o] ? 1 : 0), 0);
       cur = cands.sort((a, b2) => score(b2) - score(a) || a.price - b2.price)[0];
       render();
+      const it = list.find((x) => x.id === cur.id); if (it) { qty = it.qty; render(true); }
     });
-    render(true);
+    render('variant');
   }
 
   /* ---------- motion ---------- */

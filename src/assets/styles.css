@@ -332,3 +332,33 @@ tbody tr:hover{background:#faf9f6}
 .cta-act{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .foot h2+.social{margin-bottom:8px}
 .foot p+h2{margin-top:22px}
+
+/* real photos */
+.card-art .photo{height:100%;width:100%;object-fit:contain;mix-blend-mode:multiply;filter:none}
+.card:hover .card-art .photo{transform:translateY(-4px) scale(1.04)}
+.pdp-art{margin:0;flex-direction:column}
+.pdp-art .photo.big{width:100%;height:min(440px,55vh);object-fit:contain;mix-blend-mode:multiply;filter:none;border-radius:16px}
+.credit{position:relative;margin-top:14px;font-size:.72rem;color:var(--ink2);text-align:center}
+.credit a{color:inherit}
+.float.has-photo{width:170px;background:#f3f1ec;border-radius:22px;padding:12px;box-shadow:0 30px 60px #0009}
+.float.has-photo .photo{width:100%;height:240px;object-fit:contain;mix-blend-mode:multiply;border-radius:12px}
+.f0.has-photo{width:200px}.f0.has-photo .photo{height:280px}
+.credits{line-height:1.9}
+@media (max-width:960px){.float.has-photo{width:110px;padding:8px}.float.has-photo .photo{height:150px}.f0.has-photo{width:130px}.f0.has-photo .photo{height:180px}}
+
+/* quantity */
+.qty{display:inline-flex;align-items:center;border:1.5px solid var(--line);background:#fff;border-radius:999px;height:52px;padding:4px}
+.qty button{width:42px;height:100%;border:0;background:#f1efe9;border-radius:50%;font:600 1.2rem var(--font);cursor:pointer;color:var(--ink);transition:background .15s,transform .1s}
+.qty button:hover:not(:disabled){background:var(--accent)}
+.qty button:active:not(:disabled){transform:scale(.9)}
+.qty button:disabled{opacity:.35;cursor:default}
+.qty output{min-width:38px;text-align:center;font-weight:700;font-size:1.05rem}
+.qty.sm{height:34px;padding:2px;margin-top:6px}
+.qty.sm button{width:28px;font-size:1rem}
+.qty.sm output{min-width:28px;font-size:.92rem}
+.qtotal{margin:-2px 0 8px;font-weight:600;color:#1a7f3c}
+.list-items li .rm{align-self:flex-start;margin-top:4px}
+.list-items li .photo{height:56px;width:44px;object-fit:contain;mix-blend-mode:multiply}
+.list-items .qty button{text-decoration:none;background:#f1efe9;color:var(--ink);font-size:1rem}
+.list-items .qty button:hover:not(:disabled){background:var(--accent)}
+.list-items li div>span{display:block}
