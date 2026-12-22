@@ -334,14 +334,15 @@ tbody tr:hover{background:#faf9f6}
 .foot p+h2{margin-top:22px}
 
 /* real photos */
-.card-art .photo{height:100%;width:100%;object-fit:contain;mix-blend-mode:multiply;filter:none}
-.card:hover .card-art .photo{transform:translateY(-4px) scale(1.04)}
+.card-art:has(.photo){padding:0;overflow:hidden}
+.card-art .photo{height:100%;width:100%;object-fit:cover;filter:none;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.card:hover .card-art .photo{transform:scale(1.06)}
 .pdp-art{margin:0;flex-direction:column}
-.pdp-art .photo.big{width:100%;height:min(440px,55vh);object-fit:contain;mix-blend-mode:multiply;filter:none;border-radius:16px}
+.pdp-art .photo.big{width:min(100%,440px);height:auto;aspect-ratio:4/5;object-fit:cover;filter:none;border-radius:20px;box-shadow:0 24px 50px -20px #0005}
 .credit{position:relative;margin-top:14px;font-size:.72rem;color:var(--ink2);text-align:center}
 .credit a{color:inherit}
 .float.has-photo{width:170px;background:#f3f1ec;border-radius:22px;padding:12px;box-shadow:0 30px 60px #0009}
-.float.has-photo .photo{width:100%;height:240px;object-fit:contain;mix-blend-mode:multiply;border-radius:12px}
+.float.has-photo .photo{width:100%;height:240px;object-fit:cover;border-radius:12px}
 .f0.has-photo{width:200px}.f0.has-photo .photo{height:280px}
 .credits{line-height:1.9}
 @media (max-width:960px){.float.has-photo{width:110px;padding:8px}.float.has-photo .photo{height:150px}.f0.has-photo{width:130px}.f0.has-photo .photo{height:180px}}
@@ -358,7 +359,7 @@ tbody tr:hover{background:#faf9f6}
 .qty.sm output{min-width:28px;font-size:.92rem}
 .qtotal{margin:-2px 0 8px;font-weight:600;color:#1a7f3c}
 .list-items li .rm{align-self:flex-start;margin-top:4px}
-.list-items li .photo{height:56px;width:44px;object-fit:contain;mix-blend-mode:multiply}
+.list-items li .photo{height:56px;width:44px;object-fit:cover;border-radius:8px}
 .list-items .qty button{text-decoration:none;background:#f1efe9;color:var(--ink);font-size:1rem}
 .list-items .qty button:hover:not(:disabled){background:var(--accent)}
 .list-items li div>span{display:block}

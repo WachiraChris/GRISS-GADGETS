@@ -1,0 +1,282 @@
+{
+ "galaxy-s26-ultra": {
+  "file": "images/phones/galaxy-s26-ultra.webp",
+  "w": 600,
+  "h": 750,
+  "credit": "Mais2015",
+  "license": "CC0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:Galaxy_S26_Ultra.jpg",
+  "modified": true
+ },
+ "galaxy-s24-ultra": {
+  "file": "images/phones/galaxy-s24-ultra.webp",
+  "w": 600,
+  "h": 750,
+  "credit": "SimonWaldherr",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_S24_Ultra_and_Pen_with_grey_Background.jpg",
+  "modified": true
+ },
+ "galaxy-s23-ultra": {
+  "file": "images/phones/galaxy-s23-ultra.webp",
+  "w": 600,
+  "h": 750,
+  "credit": "PantheraLeo1359531",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_S23_Ultra,_512_GB,_Lavender_20230416_HOF00318_RAW-Export_cens.png",
+  "modified": true
+ },
+ "galaxy-s23-plus": {
+  "file": "images/phones/galaxy-s23-plus.webp",
+  "w": 600,
+  "h": 750,
+  "credit": "Questions and",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:Galaxy_s23%2B.jpg",
+  "modified": true
+ },
+ "galaxy-s23": {
+  "file": "images/phones/galaxy-s23.webp",
+  "w": 600,
+  "h": 750,
+  "credit": "Hajoon0102",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:Back_of_the_Samsung_Galaxy_S23.jpg",
+  "modified": true
+ },
+ "galaxy-s22-ultra": {
+  "file": "images/phones/galaxy-s22-ultra.webp",
+  "w": 600,
+  "h": 750,
+  "credit": "Hajoon0102",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:Back_of_the_Samsung_Galaxy_S22_Ultra.jpg",
+  "modified": true
+ },
+ "galaxy-s21-ultra": {
+  "file": "images/phones/galaxy-s21-ultra.webp",
+  "w": 600,
+  "h": 750,
+  "credit": "Dinkun Chen",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:SAMSUNG_Galaxy_S21_Ultra(1).jpg",
+  "modified": true
+ },
+ "galaxy-s21-plus": {
+  "file": "images/phones/galaxy-s21-plus.webp",
+  "w": 600,
+  "h": 750,
+  "credit": "Dinkun Chen",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:SAMSUNG_Galaxy_S21_Plus_Rear_Side.jpg",
+  "modified": true
+ },
+ "galaxy-s21": {
+  "file": "images/phones/galaxy-s21.webp",
+  "w": 600,
+  "h": 750,
+  "credit": "X-SHLIED",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_S21_back.jpg",
+  "modified": true
+ },
+ "galaxy-s20-ultra": {
+  "file": "images/phones/galaxy-s20-ultra.webp",
+  "w": 600,
+  "h": 750,
+  "credit": "PantheraLeo1359531",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:R%C3%BCckseite_Galaxy_S20_Ultra_20200305.jpg",
+  "modified": true
+ },
+ "galaxy-s20-plus": {
+  "file": "images/phones/galaxy-s20-plus.webp",
+  "w": 600,
+  "h": 750,
+  "credit": "Kskhh",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:Back_of_a_Samsung_Galaxy_S20_Plus_5G.jpg",
+  "modified": true
+ },
+ "galaxy-s20": {
+  "file": "images/phones/galaxy-s20.webp",
+  "w": 600,
+  "h": 750,
+  "credit": "Danish971",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_S20.jpg",
+  "modified": true
+ },
+ "iphone-18-pro-max": {
+  "file": "images/phones/iphone-18-pro-max.webp",
+  "w": 600,
+  "h": 750,
+  "credit": "茅野ふたば",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:IPhone_18_Pro_Max_black_rear.jpg",
+  "modified": true
+ },
+ "iphone-17-pro-max": {
+  "file": "images/phones/iphone-17-pro-max.webp",
+  "w": 600,
+  "h": 750,
+  "credit": "Ahmad Ali Karim",
+  "license": "CC0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:Deep_Blue_iPhone_17_Pro_Max_(cropped).jpg",
+  "modified": true
+ },
+ "iphone-16-pro-max": {
+  "file": "images/phones/iphone-16-pro-max.webp",
+  "w": 600,
+  "h": 750,
+  "credit": "メイド理世",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:Back_view_of_iPhone_16_Pro_Max_Natural_Titanium.jpg",
+  "modified": true
+ },
+ "iphone-16-pro": {
+  "file": "images/phones/iphone-16-pro.webp",
+  "w": 600,
+  "h": 750,
+  "credit": "メイド理世",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:Back_view_of_iPhone_16_Pro_White_Titanium.jpg",
+  "modified": true
+ },
+ "iphone-15-pro-max": {
+  "file": "images/phones/iphone-15-pro-max.webp",
+  "w": 600,
+  "h": 750,
+  "credit": "メイド理世",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:Back_view_of_iPhone_15_Pro_Max_Natural_Titanium.jpg",
+  "modified": true
+ },
+ "iphone-15-pro": {
+  "file": "images/phones/iphone-15-pro.webp",
+  "w": 600,
+  "h": 750,
+  "credit": "Kyu3",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:IPhone_15_Pro.jpg",
+  "modified": true
+ },
+ "iphone-15-plus": {
+  "file": "images/phones/iphone-15-plus.webp",
+  "w": 600,
+  "h": 750,
+  "credit": "Captainmorlypogi1959",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:IPhone_15_Plus_2024.jpg",
+  "modified": true
+ },
+ "iphone-15": {
+  "file": "images/phones/iphone-15.webp",
+  "w": 600,
+  "h": 750,
+  "credit": "ThePhotoGraphIc",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:Back_of_iPhone_15.jpg",
+  "modified": true
+ },
+ "iphone-14-pro-max": {
+  "file": "images/phones/iphone-14-pro-max.webp",
+  "w": 600,
+  "h": 750,
+  "credit": "Nishino Asuka",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:Deep_Purple_iPhone_14_Pro_Max_back_photo.jpg",
+  "modified": true
+ },
+ "iphone-14-pro": {
+  "file": "images/phones/iphone-14-pro.webp",
+  "w": 600,
+  "h": 750,
+  "credit": "Hajoon0102",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:Back_of_the_iPhone_14_Pro.jpg",
+  "modified": true
+ },
+ "iphone-14": {
+  "file": "images/phones/iphone-14.webp",
+  "w": 600,
+  "h": 750,
+  "credit": "メイド理世",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:Back_view_of_iPhone_14_Blue.jpg",
+  "modified": true
+ },
+ "iphone-13-mini": {
+  "file": "images/phones/iphone-13-mini.webp",
+  "w": 600,
+  "h": 750,
+  "credit": "DYVER",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:IPhone_13_Mini_Gr%C3%BCn_Freigestellt.png",
+  "modified": true
+ },
+ "iphone-12-pro-max": {
+  "file": "images/phones/iphone-12-pro-max.webp",
+  "w": 600,
+  "h": 750,
+  "credit": "KeySpace",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:IPhone-12-Pro-Max(Blue).jpg",
+  "modified": true
+ },
+ "iphone-12-pro": {
+  "file": "images/phones/iphone-12-pro.webp",
+  "w": 600,
+  "h": 750,
+  "credit": "茅野ふたば",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:IPhone_12_Pro_backside.jpg",
+  "modified": true
+ },
+ "iphone-12-mini": {
+  "file": "images/phones/iphone-12-mini.webp",
+  "w": 600,
+  "h": 750,
+  "credit": "Ssu",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:IPhone_12_mini.jpg",
+  "modified": true
+ },
+ "iphone-11-pro-max": {
+  "file": "images/phones/iphone-11-pro-max.webp",
+  "w": 600,
+  "h": 750,
+  "credit": "Dllu",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:Scan_of_back_of_iPhone_11_Pro_Max_Space_Grey.jpg",
+  "modified": true
+ }
+}
